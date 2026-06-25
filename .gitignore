@@ -1,0 +1,7 @@
+# Build artifacts
+*.o
+*.d
+/lua
+
+# Test corpus materialized from tests/corpus.json by tests/run_corpus.py
+/tests/corpus/

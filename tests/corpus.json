@@ -1,0 +1,1444 @@
+{
+"topics": [
+{
+"topic": "arith",
+"tests": [
+{
+"name": "result-types",
+"code": "print(math.type(1 + 1))\nprint(math.type(1 + 1.0))\nprint(math.type(2 * 3))\nprint(math.type(6 / 2))\nprint(math.type(7 // 2))\nprint(math.type(7.0 // 2))\nprint(math.type(7 % 2))\nprint(math.type(7.0 % 2))\nprint(math.type(2 ^ 2))\nprint(math.type(-3))\nprint(math.type(-3.0))\n",
+"expected": "integer\nfloat\ninteger\nfloat\ninteger\nfloat\ninteger\nfloat\nfloat\ninteger\nfloat\n"
+},
+{
+"name": "div-always-float",
+"code": "print(6 / 3, math.type(6 / 3))\nprint(10 / 2, math.type(10 / 2))\nprint(1 / 1, math.type(1 / 1))\nprint(0 / 1, math.type(0 / 1))\nprint(9 / 4)\nprint(1 / 4)\n",
+"expected": "2.0\tfloat\n5.0\tfloat\n1.0\tfloat\n0.0\tfloat\n2.25\n0.25\n"
+},
+{
+"name": "pow-always-float",
+"code": "print(2 ^ 2, math.type(2 ^ 2))\nprint(2 ^ 10, math.type(2 ^ 10))\nprint(2 ^ 0, math.type(2 ^ 0))\nprint(2 ^ -1)\nprint(4 ^ 0.5)\nprint(2 ^ 3 ^ 2)\nprint(2 ^ 2 ^ 3)\n",
+"expected": "4.0\tfloat\n1024.0\tfloat\n1.0\tfloat\n0.5\n2.0\n512.0\n256.0\n"
+},
+{
+"name": "floor-div-int",
+"code": "print(7 // 3)\nprint(-7 // 3)\nprint(7 // -3)\nprint(-7 // -3)\nprint(1 // 2)\nprint(-1 // 2)\nprint(6 // 3)\nprint(0 // 5)\n",
+"expected": "2\n-3\n-3\n2\n0\n-1\n2\n0\n"
+},
+{
+"name": "floor-div-float",
+"code": "print(5.5 // 2)\nprint(-5.5 // 2)\nprint(5.5 // -2)\nprint(-5.5 // -2)\nprint(7.0 // 2.0)\nprint(math.type(7.0 // 2))\nprint(3.0 // 1.0)\n",
+"expected": "2.0\n-3.0\n-3.0\n2.0\n3.0\nfloat\n3.0\n"
+},
+{
+"name": "modulo-int-sign",
+"code": "print(7 % 3)\nprint(-7 % 3)\nprint(7 % -3)\nprint(-7 % -3)\nprint(5 % 5)\nprint(0 % 7)\nprint(10 % 1)\n",
+"expected": "1\n2\n-2\n-1\n0\n0\n0\n"
+},
+{
+"name": "modulo-float",
+"code": "print(5.5 % 2)\nprint(-5.5 % 2)\nprint(5.5 % -2)\nprint(5.3 % 2)\nprint(math.type(5.5 % 2))\nprint(10.0 % 3.0)\n",
+"expected": "1.5\n0.5\n-0.5\n1.2999999999999998\nfloat\n1.0\n"
+},
+{
+"name": "div-identity",
+"code": "local function check(a, b)\n  return a == (a // b) * b + a % b\nend\nprint(check(7, 3))\nprint(check(-7, 3))\nprint(check(7, -3))\nprint(check(-7, -3))\nprint(check(100, 7))\nprint(check(-100, 7))\n",
+"expected": "true\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "int-overflow-wraparound",
+"code": "print(math.maxinteger + 1 == math.mininteger)\nprint(math.mininteger - 1 == math.maxinteger)\nprint(math.maxinteger * 2)\nprint(math.maxinteger + math.maxinteger)\nprint(-math.mininteger == math.mininteger)\nprint(math.mininteger * -1 == math.mininteger)\nprint(math.maxinteger)\nprint(math.mininteger)\n",
+"expected": "true\ntrue\n-2\n-2\ntrue\ntrue\n9223372036854775807\n-9223372036854775808\n"
+},
+{
+"name": "int-div-by-zero-errors",
+"code": "local ok1, e1 = pcall(function() return 5 // 0 end)\nprint(ok1, type(e1))\nlocal ok2, e2 = pcall(function() return 5 % 0 end)\nprint(ok2, type(e2))\nlocal ok3, e3 = pcall(function() return 0 // 0 end)\nprint(ok3, type(e3))\nlocal ok4, e4 = pcall(function() return -5 % 0 end)\nprint(ok4, type(e4))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "float-div-zero-noerror",
+"code": "print(5.0 // 0)\nprint(-5.0 // 0)\nprint(5 // 0.0)\nprint(5.0 % 0)\nprint(-5.0 % 0)\nprint(5.0 / 0)\nprint(-5.0 / 0)\nprint(0.0 / 0)\n",
+"expected": "inf\n-inf\ninf\nnan\nnan\ninf\n-inf\nnan\n"
+},
+{
+"name": "inf-arithmetic",
+"code": "local inf = 1/0\nprint(inf + 1)\nprint(inf - 1)\nprint(inf + inf)\nprint(inf * 2)\nprint(inf * -1)\nprint(inf * 0)\nprint(1 / inf)\nprint(1 / -inf)\nprint(inf == inf)\nprint(inf > 1e308)\n",
+"expected": "inf\ninf\ninf\ninf\n-inf\nnan\n0.0\n-0.0\ntrue\ntrue\n"
+},
+{
+"name": "nan-properties",
+"code": "local nan = 0/0\nprint(nan == nan)\nprint(nan ~= nan)\nprint(nan < 1)\nprint(nan > 1)\nprint(nan <= nan)\nprint((1/0) - (1/0) ~= (1/0) - (1/0))\nprint((0/0) + 1 ~= (0/0) + 1)\n",
+"expected": "false\ntrue\nfalse\nfalse\nfalse\ntrue\ntrue\n"
+},
+{
+"name": "string-coercion-arith",
+"code": "print(\"10\" + 5, math.type(\"10\" + 5))\nprint(\"10\" + 5.0, math.type(\"10\" + 5.0))\nprint(\"3.5\" * 2)\nprint(\"0x10\" + 0)\nprint(\"  10  \" + 1)\nprint(\"1e2\" + 0, math.type(\"1e2\" + 0))\nprint(\"10\" - \"3\")\nprint(math.type(\"10\" * \"2\"))\n",
+"expected": "15\tinteger\n15.0\tfloat\n7.0\n16\n11\n100.0\tfloat\n7\ninteger\n"
+},
+{
+"name": "string-coercion-errors",
+"code": "local ok1, e1 = pcall(function() return \"abc\" + 1 end)\nprint(ok1, type(e1))\nlocal ok2, e2 = pcall(function() return \"10x\" + 1 end)\nprint(ok2, type(e2))\nlocal ok3, e3 = pcall(function() return {} + 1 end)\nprint(ok3, type(e3))\nlocal ok4, e4 = pcall(function() return nil + 1 end)\nprint(ok4, type(e4))\nlocal ok5, e5 = pcall(function() return true + 1 end)\nprint(ok5, type(e5))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "unary-minus",
+"code": "print(-5, math.type(-5))\nprint(-5.0, math.type(-5.0))\nprint(- -3)\nprint(-(0))\nprint(-0.0)\nprint(-\"7\", math.type(-\"7\"))\nprint(-\"7.5\", math.type(-\"7.5\"))\nprint(-2 ^ 2)\nprint((-2) ^ 2)\n",
+"expected": "-5\tinteger\n-5.0\tfloat\n3\n0\n-0.0\n-7\tinteger\n-7.5\tfloat\n-4.0\n4.0\n"
+},
+{
+"name": "mixed-int-float",
+"code": "print(1 + 1.0, math.type(1 + 1.0))\nprint(3 * 2.0, math.type(3 * 2.0))\nprint(5 - 2.5)\nprint(2.0 + 3, math.type(2.0 + 3))\nprint(1.0 == 1)\nprint(0.0 == 0)\nprint(2.5 + 2.5, math.type(2.5 + 2.5))\nprint(10 // 4.0, math.type(10 // 4.0))\n",
+"expected": "2.0\tfloat\n6.0\tfloat\n2.5\n5.0\tfloat\ntrue\ntrue\n5.0\tfloat\n2.0\tfloat\n"
+},
+{
+"name": "float-precision",
+"code": "print(0.1 + 0.2)\nprint(0.1 + 0.2 == 0.3)\nprint(1 / 3)\nprint(2 / 3)\nprint(0.1)\nprint(1e100)\nprint(1e-100)\nprint(123456789012345.0)\n",
+"expected": "0.30000000000000004\nfalse\n0.33333333333333331\n0.66666666666666663\n0.1\n1e+100\n1e-100\n123456789012345.0\n"
+},
+{
+"name": "int-float-equality",
+"code": "print(1 == 1.0)\nprint(2 == 2.0)\nprint(0 == 0.0)\nprint(-0.0 == 0)\nprint(3 == 3.5)\nprint(math.maxinteger == math.maxinteger + 0.0)\nprint(2^53 == 9007199254740992)\nprint(1.5 == 1)\n",
+"expected": "true\ntrue\ntrue\ntrue\nfalse\nfalse\ntrue\nfalse\n"
+},
+{
+"name": "large-float-formatting",
+"code": "print(2 ^ 63)\nprint(2 ^ 53)\nprint(math.maxinteger + 0.0)\nprint(1e20)\nprint(1e-5)\nprint(100000000000000.0)\nprint(1000000000000000.0)\nprint(1e16)\n",
+"expected": "9.2233720368547758e+18\n9007199254740992.0\n9.2233720368547758e+18\n1e+20\n1e-05\n100000000000000.0\n1e+15\n1e+16\n"
+},
+{
+"name": "integral-float-display",
+"code": "print(1.0)\nprint(100.0)\nprint(2.0 + 3.0)\nprint(6.0 / 2.0)\nprint(10.0 // 3.0)\nprint(4.0 ^ 0.5)\nprint(-0.0)\nprint(3.0 * 0.0)\n",
+"expected": "1.0\n100.0\n5.0\n3.0\n3.0\n2.0\n-0.0\n0.0\n"
+},
+{
+"name": "precision-loss-int-to-float",
+"code": "print((2^53) + 1 == 2^53)\nprint(9007199254740993 + 0.0 == 9007199254740992 + 0.0)\nprint(9007199254740993 == 9007199254740992)\nlocal f = 2.0 ^ 53\nprint(f + 1.0 == f)\nprint(math.type(9007199254740993))\nprint(math.maxinteger == (math.maxinteger + 0.0))\n",
+"expected": "true\ntrue\nfalse\ntrue\ninteger\nfalse\n"
+},
+{
+"name": "add-sub-mul-basic",
+"code": "print(2 + 3)\nprint(10 - 4)\nprint(6 * 7)\nprint(0 - 5)\nprint(-3 + -4)\nprint(1000000 * 1000000)\nprint(2 + 3 * 4)\nprint((2 + 3) * 4)\n",
+"expected": "5\n6\n42\n-5\n-7\n1000000000000\n14\n20\n"
+},
+{
+"name": "operator-precedence",
+"code": "print(2 + 3 * 4)\nprint(2 * 3 + 4)\nprint(10 - 2 - 3)\nprint(2 ^ 2 ^ 3)\nprint(- 2 ^ 2)\nprint(2 + 10 % 3)\nprint(10 % 3 + 2)\nprint(2 * 3 ^ 2)\nprint(8 // 2 // 2)\n",
+"expected": "14\n10\n5\n256.0\n-4.0\n3\n3\n18.0\n2\n"
+},
+{
+"name": "coercion-keeps-subtype",
+"code": "print(math.type(\"3\" + \"4\"))\nprint(math.type(\"3.0\" + \"4\"))\nprint(math.type(\"3\" + 4))\nprint(math.type(\"3\" + 4.0))\nprint(math.type(\"0x10\" + 0))\nprint(\"3\" + \"4\")\nprint(\"3.0\" + \"4\")\nprint(\"10\" // \"3\")\nprint(\"10\" % \"3\")\n",
+"expected": "integer\nfloat\ninteger\nfloat\ninteger\n7\n7.0\n3\n1\n"
+},
+{
+"name": "zero-and-negzero",
+"code": "print(0.0 == -0.0)\nprint(1 / 0.0)\nprint(1 / -0.0)\nprint(0.0 + -0.0)\nprint(-0.0 + 0.0)\nprint(-0.0 * 1)\nprint(0.0 - 0.0)\nprint(math.type(0))\nprint(math.type(0.0))\n",
+"expected": "true\ninf\n-inf\n0.0\n0.0\n-0.0\n0.0\ninteger\nfloat\n"
+},
+{
+"name": "float-mod-floor-mix",
+"code": "print(7 % 2.5)\nprint(7.5 % 2)\nprint(-7.5 % 2)\nprint(7.5 // 2.5)\nprint(-7.5 // 2.5)\nprint(0.0 % 5.0)\nprint(math.type(7 % 2.5))\nprint(math.type(7 // 2.5))\n",
+"expected": "2.0\n1.5\n0.5\n3.0\n-3.0\n0.0\nfloat\nfloat\n"
+}
+]
+},
+{
+"topic": "bitwise",
+"tests": [
+{
+"name": "basic-and-or-xor",
+"code": "print(0xff & 0x0f)\nprint(0xf0 | 0x0f)\nprint(0xff ~ 0x0f)\nprint(0xaa & 0x55)\nprint(0xaa | 0x55)\nprint(0xaa ~ 0xaa)\nprint(0 & 12345)\nprint(0 | 12345)\n",
+"expected": "15\n255\n240\n0\n255\n0\n0\n12345\n"
+},
+{
+"name": "unary-not",
+"code": "print(~0)\nprint(~(-1))\nprint(~5)\nprint(~~5)\nprint(- ~0)\nprint(~ -1)\nprint(~0xff)\nprint(~math.maxinteger)\nprint(~math.mininteger)\n",
+"expected": "-1\n0\n-6\n5\n1\n0\n-256\n-9223372036854775808\n9223372036854775807\n"
+},
+{
+"name": "shifts-basic",
+"code": "print(1 << 4)\nprint(256 >> 4)\nprint(1 << 0)\nprint(1 << 1)\nprint(0xff << 8)\nprint(0xff00 >> 8)\nprint(1 << 63)\nprint(math.type(1 << 4))\n",
+"expected": "16\n16\n1\n2\n65280\n255\n-9223372036854775808\ninteger\n"
+},
+{
+"name": "shifts-large-amount",
+"code": "print(1 << 64)\nprint(1 << 65)\nprint(1 << 100)\nprint(255 >> 64)\nprint(255 << 64)\nprint(0xFFFFFFFFFFFFFFFF << 64)\nprint(0xFFFFFFFFFFFFFFFF >> 64)\nprint(1 << 63 >> 63)\n",
+"expected": "0\n0\n0\n0\n0\n0\n0\n1\n"
+},
+{
+"name": "shifts-negative-amount",
+"code": "print(1 << -1)\nprint(255 >> -1)\nprint(5 << -100)\nprint(255 >> -8)\nprint(1024 >> 2)\nprint((1024) << -2)\nprint(-1 >> 1)\nprint(-1 >> 60)\n",
+"expected": "0\n510\n0\n65280\n256\n256\n9223372036854775807\n15\n"
+},
+{
+"name": "negative-twos-complement",
+"code": "print(-1 & 0xff)\nprint((-8) >> 1)\nprint((-8) << 1)\nprint(-256 & 0xff)\nprint(-1 ~ 0)\nprint(-1 | 0)\nprint(math.mininteger >> 63)\nprint(math.mininteger << 1)\n",
+"expected": "255\n9223372036854775804\n-16\n0\n-1\n-1\n1\n0\n"
+},
+{
+"name": "float-integral-operands",
+"code": "print(3.0 & 5.0)\nprint(2.0 << 3)\nprint(~0.0)\nprint(8.0 >> 1)\nprint(100.0 & 0xf)\nprint(math.type(3.0 & 5.0))\nprint(math.type(2.0 << 3))\nprint(math.type(~0.0))\n",
+"expected": "1\n16\n-1\n4\n4\ninteger\ninteger\ninteger\n"
+},
+{
+"name": "float-shift-amount",
+"code": "print(1 << 4.0)\nprint(256 >> 2.0)\nprint(1024 << 0.0)\nprint(math.type(1 << 4.0))\nlocal ok,e = pcall(function() return 1 << 2.5 end)\nprint(ok, type(e))\nlocal ok2,e2 = pcall(function() return 1 >> 0.5 end)\nprint(ok2, type(e2))\n",
+"expected": "16\n64\n1024\ninteger\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "float-no-integer-rep-errors",
+"code": "local ok,e = pcall(function() return 3.5 & 1 end)\nprint(ok, type(e))\nlocal ok2,e2 = pcall(function() return 1.5 | 0 end)\nprint(ok2, type(e2))\nlocal ok3,e3 = pcall(function() return 2.5 ~ 1 end)\nprint(ok3, type(e3))\nlocal ok4,e4 = pcall(function() return ~0.1 end)\nprint(ok4, type(e4))\nlocal ok5,e5 = pcall(function() return (1/0) & 1 end)\nprint(ok5, type(e5))\nlocal ok6,e6 = pcall(function() return (0/0) & 1 end)\nprint(ok6, type(e6))\nlocal ok7,e7 = pcall(function() return 1e100 & 1 end)\nprint(ok7, type(e7))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "float-boundary-conversion",
+"code": "print(2.0^62 & -1 == 4611686018427387904)\nprint((-(2.0^63)) & -1 == math.mininteger)\nlocal ok,e = pcall(function() return 2.0^63 & 1 end)\nprint(ok, type(e))\nprint(-0.0 & 0xff)\nprint(0.0 | 0)\nprint(math.type(-0.0 | 0))\n",
+"expected": "true\ntrue\nfalse\tstring\n0\n0\ninteger\n"
+},
+{
+"name": "string-no-coercion",
+"code": "local ok1,e1 = pcall(function() return \"0xff\" & 0x0f end)\nprint(ok1, type(e1))\nlocal ok2,e2 = pcall(function() return \"12\" | 0 end)\nprint(ok2, type(e2))\nlocal ok3,e3 = pcall(function() return ~\"5\" end)\nprint(ok3, type(e3))\nlocal ok4,e4 = pcall(function() return \"10\" << 1 end)\nprint(ok4, type(e4))\nlocal ok5,e5 = pcall(function() return 1 & \"1\" end)\nprint(ok5, type(e5))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "non-number-errors",
+"code": "local ok1,e1 = pcall(function() return true & 1 end)\nprint(ok1, type(e1))\nlocal ok2,e2 = pcall(function() return nil | 1 end)\nprint(ok2, type(e2))\nlocal ok3,e3 = pcall(function() return ~{} end)\nprint(ok3, type(e3))\nlocal ok4,e4 = pcall(function() return 1 << {} end)\nprint(ok4, type(e4))\nlocal ok5,e5 = pcall(function() return (function() end) & 1 end)\nprint(ok5, type(e5))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "hex-literals",
+"code": "print(0xA)\nprint(0Xff)\nprint(0x10)\nprint(0x0)\nprint(0xFFFFFFFFFFFFFFFF)\nprint(0x8000000000000000)\nprint(0x7fffffffffffffff)\nprint(0x7fffffffffffffff == math.maxinteger)\nprint(0x8000000000000000 == math.mininteger)\nprint(math.type(0xFFFFFFFFFFFFFFFF))\n",
+"expected": "10\n255\n16\n0\n-1\n-9223372036854775808\n9223372036854775807\ntrue\ntrue\ninteger\n"
+},
+{
+"name": "hex-float-literals",
+"code": "print(0x1p4)\nprint(0x.8p1)\nprint(0xA.8p0)\nprint(0x1p-1)\nprint(0x10p0)\nprint(math.type(0x1p4))\nprint(math.type(0xA))\n",
+"expected": "16.0\n1.0\n10.5\n0.5\n16.0\nfloat\ninteger\n"
+},
+{
+"name": "precedence",
+"code": "print(1 + 2 << 1)\nprint(1 << 2 + 1)\nprint(0xf & 0x3 | 0x8)\nprint(0xf | 0x3 & 0x8)\nprint(~0 & 0xff)\nprint(1 << 2 << 1)\nprint(2 | 1 << 4)\nprint(5 & 3 ~ 1)\n",
+"expected": "6\n8\n11\n15\n255\n8\n18\n0\n"
+},
+{
+"name": "xor-associativity",
+"code": "print(1 ~ 2 ~ 3)\nprint(0xff ~ 0xff ~ 0xff)\nprint(12345 ~ 12345)\nprint(~(0xf0 & 0xff))\nprint((0xff << 4) >> 4)\nprint(0xDEAD ~ 0xBEEF ~ 0xDEAD)\n",
+"expected": "0\n255\n0\n-241\n255\n48879\n"
+},
+{
+"name": "metamethods",
+"code": "local mt = {\n  __band = function(a,b) return \"band\" end,\n  __bor  = function(a,b) return \"bor\" end,\n  __bxor = function(a,b) return \"bxor\" end,\n  __bnot = function(a) return \"bnot\" end,\n  __shl  = function(a,b) return \"shl\" end,\n  __shr  = function(a,b) return \"shr\" end,\n}\nlocal t = setmetatable({}, mt)\nprint(t & 1)\nprint(t | 1)\nprint(t ~ 1)\nprint(~t)\nprint(t << 1)\nprint(t >> 1)\nprint(1 & t)\nprint(1 << t)\n",
+"expected": "band\nbor\nbxor\nbnot\nshl\nshr\nband\nshl\n"
+},
+{
+"name": "hex-format-output",
+"code": "print(string.format(\"%x\", 255))\nprint(string.format(\"%X\", 255))\nprint(string.format(\"%08x\", 0xABCD))\nprint(string.format(\"%x\", -1))\nprint(string.format(\"%d\", 0xff & 0x0f))\nprint(string.format(\"%x\", 0xDEADBEEF & 0xFF))\nprint(string.format(\"%x\", (0xDEADBEEF >> 8) & 0xFF))\nprint(string.format(\"%x\", (0xDEADBEEF >> 16) & 0xFFFF))\n",
+"expected": "ff\nFF\n0000abcd\nffffffffffffffff\n15\nef\nbe\ndead\n"
+},
+{
+"name": "byte-packing",
+"code": "local b0,b1,b2,b3 = 0xDE, 0xAD, 0xBE, 0xEF\nlocal v = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3\nprint(v)\nprint(string.format(\"%x\", v))\nprint((v >> 24) & 0xFF)\nprint((v >> 16) & 0xFF)\nprint((v >> 8) & 0xFF)\nprint(v & 0xFF)\n",
+"expected": "3735928559\ndeadbeef\n222\n173\n190\n239\n"
+},
+{
+"name": "rotate-and-masks",
+"code": "local function rotl(x, n) return (x << n) | (x >> (64 - n)) end\nprint(string.format(\"%x\", rotl(0x0123456789ABCDEF, 8)))\nlocal function setbit(x, i) return x | (1 << i) end\nlocal function clearbit(x, i) return x & ~(1 << i) end\nlocal function togglebit(x, i) return x ~ (1 << i) end\nlocal function testbit(x, i) return (x >> i) & 1 end\nprint(setbit(0, 3))\nprint(clearbit(0xff, 0))\nprint(togglebit(0, 7))\nprint(testbit(0, 0))\nprint(testbit(0xff, 4))\nprint(testbit(0x10, 4))\n",
+"expected": "23456789abcdef01\n8\n254\n128\n0\n1\n1\n"
+},
+{
+"name": "tonumber-hex",
+"code": "print(tonumber(\"0xff\"))\nprint(tonumber(\"ff\", 16))\nprint(tonumber(\"10\", 2))\nprint(tonumber(\"0x1p4\"))\nprint(math.type(tonumber(\"0xff\")))\nprint(math.type(tonumber(\"0x1p4\")))\nprint(tonumber(\"0X1A\") & 0xff)\nprint(tonumber(\"zz\", 36))\n",
+"expected": "255\n255\n2\n16.0\ninteger\nfloat\n26\n1295\n"
+},
+{
+"name": "no-binary-literal",
+"code": "local f, err = load(\"return 0b101\")\nprint(f == nil)\nprint(type(err))\nlocal f2, err2 = load(\"return 0xff\")\nprint(f2 ~= nil)\nprint(f2())\n",
+"expected": "true\nstring\ntrue\n255\n"
+},
+{
+"name": "identities",
+"code": "local a = 0x5A5A5A5A\nprint(a & a == a)\nprint(a | a == a)\nprint(a ~ a == 0)\nprint(a | 0 == a)\nprint(a & 0 == 0)\nprint(a & -1 == a)\nprint(a | -1 == -1)\nprint(~a == -a - 1)\nprint(a ~ -1 == ~a)\nprint((a << 4) >> 4 & 0xFFFFFFF == a & 0xFFFFFFF)\n",
+"expected": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+}
+]
+},
+{
+"topic": "compare",
+"tests": [
+{
+"name": "int-eq",
+"code": "print(1 == 1)\nprint(1 == 2)\nprint(0 == 0)\nprint(-5 == -5)\nprint(-5 == 5)\nprint(math.maxinteger == math.maxinteger)\nprint(math.mininteger == math.mininteger)\nprint(1 ~= 2)\nprint(1 ~= 1)\n",
+"expected": "true\nfalse\ntrue\ntrue\nfalse\ntrue\ntrue\ntrue\nfalse\n"
+},
+{
+"name": "int-order",
+"code": "print(1 < 2)\nprint(2 < 1)\nprint(2 < 2)\nprint(2 <= 2)\nprint(3 > 2)\nprint(2 > 3)\nprint(3 >= 3)\nprint(2 >= 3)\nprint(-1 < 0)\nprint(-3 < -2)\nprint(-2 < -3)\nprint(math.mininteger < math.maxinteger)\nprint(math.maxinteger > math.mininteger)\n",
+"expected": "true\nfalse\nfalse\ntrue\ntrue\nfalse\ntrue\nfalse\ntrue\ntrue\nfalse\ntrue\ntrue\n"
+},
+{
+"name": "float-eq",
+"code": "print(1.5 == 1.5)\nprint(1.5 == 2.5)\nprint(0.0 == 0.0)\nprint(0.0 == -0.0)\nprint(-0.0 < 0.0)\nprint(0.0 < -0.0)\nprint(3.14 ~= 3.15)\nprint(2.0 == 2.0)\nprint(1.0e10 == 10000000000.0)\n",
+"expected": "true\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "float-order",
+"code": "print(1.5 < 2.5)\nprint(2.5 < 1.5)\nprint(1.5 <= 1.5)\nprint(2.5 > 1.5)\nprint(2.5 >= 2.5)\nprint(-2.5 < -2.0)\nprint(-2.0 < -2.5)\nprint(-1.5 < 0.0)\nprint(0.5 < 1.0)\n",
+"expected": "true\nfalse\ntrue\ntrue\ntrue\ntrue\nfalse\ntrue\ntrue\n"
+},
+{
+"name": "mixed-int-float-eq",
+"code": "print(1 == 1.0)\nprint(1.0 == 1)\nprint(3 == 3.0)\nprint(3.0 == 3)\nprint(2 == 2.5)\nprint(2.5 == 2)\nprint(0 == 0.0)\nprint(-7 == -7.0)\nprint(100 == 100.0)\nprint(5 ~= 5.0)\nprint(5 ~= 5.5)\n",
+"expected": "true\ntrue\ntrue\ntrue\nfalse\nfalse\ntrue\ntrue\ntrue\nfalse\ntrue\n"
+},
+{
+"name": "mixed-int-float-order",
+"code": "print(1 < 1.5)\nprint(1.5 < 2)\nprint(2 < 1.5)\nprint(2 <= 2.0)\nprint(2 >= 2.0)\nprint(2 > 1.5)\nprint(-3 < -2.5)\nprint(-2.5 < -2)\nprint(3.0 < 4)\nprint(4 > 3.0)\nprint(10 >= 9.999)\n",
+"expected": "true\ntrue\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "mixed-maxint-float",
+"code": "local m = math.maxinteger\nprint(m == m + 0.0)\nprint(m < m + 0.0)\nprint(m > m + 0.0)\nprint((m - 1) < (m + 0.0))\nprint((m - 512) < (m + 0.0))\nprint(m < 2.0^63)\nprint(m <= 2.0^63)\nprint(m >= 2.0^62)\nprint(2.0^63 > m)\n",
+"expected": "false\ntrue\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "mixed-minint-float",
+"code": "local lo = math.mininteger\nprint(lo == lo + 0.0)\nprint(lo < lo + 0.0)\nprint(lo > lo + 0.0)\nprint((lo + 1) > (lo + 0.0))\nprint(lo > -2.0^63 - 1)\nprint(lo >= -2.0^63)\nprint(lo > -1/0)\nprint(-1/0 < lo)\n",
+"expected": "true\nfalse\nfalse\ntrue\nfalse\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "boundary-2p53",
+"code": "-- 2^53 + 1 is not exactly representable as float\nlocal big = 9007199254740993       -- integer 2^53+1\nprint(math.type(big))\nprint(big == big + 0.0)            -- float rounds to 2^53 -> not equal\nprint(big < big + 0.0)            -- float==2^53 < big -> false\nprint(big > big + 0.0)            -- true\nprint((big + 0.0) < big)          -- true\n-- 2^53 itself IS exactly representable\nlocal exact = 9007199254740992     -- 2^53\nprint(exact == exact + 0.0)\nprint(exact < exact + 0.0)\n-- 2^53+2 representable (even)\nlocal big2 = 9007199254740994\nprint(big2 == big2 + 0.0)\n",
+"expected": "integer\nfalse\nfalse\ntrue\ntrue\ntrue\nfalse\ntrue\n"
+},
+{
+"name": "boundary-float-int-exact",
+"code": "print(1e15 == 1000000000000000)\nprint(math.type(1e15))\nprint(1e15 < 1000000000000001)\nprint(1000000000000001 > 1e15)\nprint(2.0^52 == 4503599627370496)\nprint(2.0^52 + 1 == 4503599627370497)\nprint((2.0^53 + 0.0) == 9007199254740992)\n",
+"expected": "true\nfloat\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "nan",
+"code": "local nan = 0/0\nprint(nan == nan)\nprint(nan ~= nan)\nprint(nan < nan)\nprint(nan <= nan)\nprint(nan > nan)\nprint(nan >= nan)\nprint(nan < 1)\nprint(1 < nan)\nprint(nan <= 1)\nprint(1 <= nan)\nprint(nan == 1)\nprint(nan ~= 1)\n",
+"expected": "false\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\n"
+},
+{
+"name": "inf",
+"code": "local pinf = 1/0\nlocal ninf = -1/0\nprint(pinf == pinf)\nprint(pinf > math.maxinteger)\nprint(pinf >= 1e308)\nprint(ninf < math.mininteger)\nprint(ninf < pinf)\nprint(pinf > ninf)\nprint(pinf == 1/0)\nprint(ninf == -1/0)\nprint(pinf > 1e300)\nprint(-1e300 > ninf)\n",
+"expected": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "string-lex",
+"code": "print(\"a\" < \"b\")\nprint(\"a\" < \"ab\")\nprint(\"ab\" < \"b\")\nprint(\"abc\" < \"abd\")\nprint(\"abc\" <= \"abc\")\nprint(\"abd\" > \"abc\")\nprint(\"b\" >= \"a\")\nprint(\"\" < \"a\")\nprint(\"\" == \"\")\nprint(\"a\" == \"a\")\nprint(\"a\" ~= \"b\")\nprint(\"hello\" < \"help\")\n",
+"expected": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "string-ascii-order",
+"code": "print(\"Z\" < \"a\")\nprint(\"A\" < \"Z\")\nprint(\"9\" < \"A\")\nprint(\"0\" < \"9\")\nprint(\" \" < \"0\")\nprint(\"Apple\" < \"apple\")\nprint(\"apple\" > \"Apple\")\nprint(\"~\" > \"a\")\nprint(\"!\" < \"0\")\n",
+"expected": "true\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "string-embedded-null",
+"code": "print(\"\\0\" < \"\\1\")\nprint(\"a\\0b\" < \"a\\0c\")\nprint(\"a\\0b\" == \"a\\0b\")\nprint(\"a\" < \"a\\0\")\nprint(\"a\\0\" > \"a\")\nprint(#\"a\\0b\")\nprint(\"a\\0b\" < \"a\\0bc\")\nprint(\"\\0\\0\" < \"\\0\\1\")\nprint(\"x\\0y\" ~= \"x\\0z\")\n",
+"expected": "true\ntrue\ntrue\ntrue\ntrue\n3\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "string-number-error",
+"code": "local ok1, e1 = pcall(function() return 1 < \"2\" end)\nprint(ok1, type(e1))\nlocal ok2, e2 = pcall(function() return \"1\" < 2 end)\nprint(ok2, type(e2))\nlocal ok3, e3 = pcall(function() return \"10\" < \"9\" end)\nprint(ok3, e3)\nlocal ok4, e4 = pcall(function() return 1 <= \"1\" end)\nprint(ok4, type(e4))\nprint(1 == \"1\")\nprint(\"1\" == 1)\nprint(2 ~= \"2\")\n",
+"expected": "false\tstring\nfalse\tstring\ntrue\ttrue\nfalse\tstring\nfalse\nfalse\ntrue\n"
+},
+{
+"name": "nil-bool-eq",
+"code": "print(nil == nil)\nprint(nil ~= nil)\nprint(true == true)\nprint(false == false)\nprint(true == false)\nprint(false == true)\nprint(true ~= false)\nprint(nil == false)\nprint(false == nil)\nprint(nil == 0)\nprint(false == 0)\nprint(true == 1)\nprint(nil == \"\")\n",
+"expected": "true\nfalse\ntrue\ntrue\nfalse\nfalse\ntrue\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\n"
+},
+{
+"name": "cross-type-eq",
+"code": "print(1 == \"1\")\nprint(\"1\" == 1)\nprint(1 == true)\nprint(0 == false)\nprint(nil == false)\nprint(1.0 == \"1.0\")\nprint(\"abc\" == 0)\nprint(true == \"true\")\nprint(1 ~= \"1\")\nprint(nil ~= 0)\n",
+"expected": "false\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\nfalse\ntrue\ntrue\n"
+},
+{
+"name": "nil-bool-order-error",
+"code": "local ok1, e1 = pcall(function() return true < false end)\nprint(ok1, type(e1))\nlocal ok2, e2 = pcall(function() return nil < nil end)\nprint(ok2, type(e2))\nlocal ok3, e3 = pcall(function() return false <= true end)\nprint(ok3, type(e3))\nlocal ok4, e4 = pcall(function() return nil < 1 end)\nprint(ok4, type(e4))\nlocal ok5, e5 = pcall(function() return true > 0 end)\nprint(ok5, type(e5))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "metamethod-eq-lt-le",
+"code": "local mt = { __eq = function() return true end,\n             __lt = function() return true end,\n             __le = function() return false end }\nlocal a = setmetatable({}, mt)\nlocal b = setmetatable({}, mt)\nprint(a == b)\nprint(a == a)\nprint(a < b)\nprint(a <= b)\nprint(a > b)\nprint(a >= b)\nprint(a ~= b)\nprint(a == 5)\n",
+"expected": "true\ntrue\ntrue\nfalse\ntrue\nfalse\nfalse\nfalse\n"
+},
+{
+"name": "signed-zero",
+"code": "local pz = 0.0\nlocal nz = -0.0\nprint(pz == nz)\nprint(pz < nz)\nprint(nz < pz)\nprint(pz <= nz)\nprint(pz >= nz)\nprint(0 == nz)\nprint(0 == pz)\nprint(nz < 1)\nprint(nz > -1)\nprint(1/pz == 1/nz)\n",
+"expected": "true\nfalse\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\nfalse\n"
+},
+{
+"name": "float-precision",
+"code": "print(0.1 + 0.2 == 0.3)\nprint(0.1 + 0.2 > 0.3)\nprint(0.1 + 0.2 < 0.3)\nprint(0.3 < 0.1 + 0.2)\nprint(7 / 2 == 3.5)\nprint(7 // 2 == 3)\nprint(1.0 / 3.0 < 0.34)\nprint(2.0^0.5 < 1.42)\nprint(2.0^0.5 > 1.41)\n",
+"expected": "false\ntrue\nfalse\ntrue\ntrue\ntrue\ntrue\ntrue\ntrue\n"
+},
+{
+"name": "relational-in-expr",
+"code": "print(not (1 < 1))\nprint(not (1 <= 1))\nprint((1 < 2) and (2 < 3))\nprint((1 < 2) and \"yes\" or \"no\")\nprint((3 < 2) and \"yes\" or \"no\")\nlocal t = {3, 1, 2}\ntable.sort(t)\nprint(t[1], t[2], t[3])\nlocal s = {\"banana\", \"apple\", \"cherry\"}\ntable.sort(s)\nprint(s[1], s[2], s[3])\n",
+"expected": "true\nfalse\ntrue\nyes\nno\n1\t2\t3\napple\tbanana\tcherry\n"
+},
+{
+"name": "eq-vs-order-int-float",
+"code": "-- equality and order are consistent for representable values\nprint(5 == 5.0, 5 < 5.0, 5 <= 5.0, 5 > 5.0, 5 >= 5.0)\nprint(5 == 5.5, 5 < 5.5, 5 > 5.5)\n-- a float between two consecutive integers\nprint(3 < 3.5, 3.5 < 4, 4 > 3.5)\n-- negative\nprint(-3 == -3.0, -3 < -2.5, -3 > -3.5)\n",
+"expected": "true\tfalse\ttrue\tfalse\ttrue\nfalse\ttrue\tfalse\ntrue\ttrue\ttrue\ntrue\ttrue\ttrue\n"
+}
+]
+},
+{
+"topic": "string_basic",
+"tests": [
+{
+"name": "len",
+"code": "local s=\"hello\"\nprint(s:len())\nprint(string.len(s))\nprint(#s)\nprint(string.len(\"\"))\nprint((\"abcdef\"):len())\nprint(string.len(\"a\\nb\"))\n",
+"expected": "5\n5\n5\n0\n6\n3\n"
+},
+{
+"name": "sub-positive",
+"code": "local s=\"hello\"\nprint(string.sub(s,2))\nprint(string.sub(s,2,4))\nprint(string.sub(s,1,0))\nprint(string.sub(s,3,2))\nprint(string.sub(s,1,1))\nprint(string.sub(s,1,100))\nprint(\"[\"..string.sub(s,10)..\"]\")\n",
+"expected": "ello\nell\n\n\nh\nhello\n[]\n"
+},
+{
+"name": "sub-negative",
+"code": "local s=\"hello\"\nprint(string.sub(s,-3))\nprint(string.sub(s,-3,-1))\nprint(string.sub(s,-3,-2))\nprint(\"[\"..string.sub(s,-2,-4)..\"]\")\nprint(string.sub(s,-100))\nprint(string.sub(s,-5,-5))\nprint(string.sub(s,0))\n",
+"expected": "llo\nllo\nll\n[]\nhello\nh\nhello\n"
+},
+{
+"name": "rep",
+"code": "print(string.rep(\"ab\",3))\nprint(\"[\"..string.rep(\"x\",0)..\"]\")\nprint(\"[\"..string.rep(\"ab\",-1)..\"]\")\nprint(string.rep(\"\",5)==\"\")\nprint(string.rep(\"a\",1))\nprint(#string.rep(\"ab\",10))\n",
+"expected": "ababab\n[]\n[]\ntrue\na\n20\n"
+},
+{
+"name": "rep-sep",
+"code": "print(string.rep(\"ab\",3,\"-\"))\nprint(\"[\"..string.rep(\"x\",0,\",\")..\"]\")\nprint(string.rep(\"ab\",1,\"-\"))\nprint(\"[\"..string.rep(\"\",3,\",\")..\"]\")\nprint(string.rep(\"a\",5,\"\"))\nprint(string.rep(\"ab\",2,\"<>\"))\n",
+"expected": "ab-ab-ab\n[]\nab\n[,,]\naaaaa\nab<>ab\n"
+},
+{
+"name": "reverse",
+"code": "print(string.reverse(\"hello\"))\nprint(\"[\"..string.reverse(\"\")..\"]\")\nprint(string.reverse(\"a\"))\nprint(string.reverse(\"ab\"))\nprint(string.reverse(string.reverse(\"racecar\")))\nprint((\"abc\"):reverse())\n",
+"expected": "olleh\n[]\na\nba\nracecar\ncba\n"
+},
+{
+"name": "byte-basic",
+"code": "print(string.byte(\"A\"))\nprint(string.byte(\"ABC\",2))\nprint(string.byte(\"ABC\",-1))\nprint(string.byte(\"ABC\",1,3))\nprint(string.byte(\"ABC\",2,3))\nlocal v=string.byte(\"ABC\",5)\nprint(\"[\"..tostring(v)..\"]\")\nlocal w=string.byte(\"\")\nprint(\"[\"..tostring(w)..\"]\")\n",
+"expected": "65\n66\n67\n65\t66\t67\n66\t67\n[nil]\n[nil]\n"
+},
+{
+"name": "byte-range",
+"code": "print(string.byte(\"hello\",3,2))\nprint(select(\"#\",string.byte(\"hello\",3,2)))\nprint(select(\"#\",string.byte(\"hello\",2,4)))\nprint(select(\"#\",string.byte(\"hello\")))\nprint(string.byte(\"hi\",1,100))\nprint(string.byte(\"hi\",-100,1))\nprint(string.byte(\"ABC\",-2,-1))\n",
+"expected": "\n0\n3\n1\n104\t105\n104\n66\t67\n"
+},
+{
+"name": "char",
+"code": "print(string.char(65,66,67))\nprint(\"[\"..string.char()..\"]\")\nprint(string.char(72,105))\nprint(string.char(65.0))\nprint(string.byte(string.char(255)))\nprint(string.byte(string.char(0)))\nprint(#string.char(0,0,0))\n",
+"expected": "ABC\n[]\nHi\nA\n255\n0\n3\n"
+},
+{
+"name": "upper-lower",
+"code": "print(string.upper(\"Hello, World! 123\"))\nprint(string.lower(\"Hello, World! 123\"))\nprint(string.upper(\"a1!b2@c\"))\nprint(string.lower(\"A1!B2@C\"))\nprint(string.upper(string.upper(\"MixEd\")))\nprint(string.lower(string.lower(\"MixEd\")))\n",
+"expected": "HELLO, WORLD! 123\nhello, world! 123\nA1!B2@C\na1!b2@c\nMIXED\nmixed\n"
+},
+{
+"name": "colon-method",
+"code": "print((\"hello\"):upper())\nprint((\"HELLO\"):lower())\nprint((\"hello\"):len())\nprint((\"hello\"):sub(2,4))\nprint((\"hello\"):reverse())\nprint((\"ab\"):rep(3))\nprint((\"ABC\"):byte(2))\nprint((\"hello\"):sub(1,3):upper())\n",
+"expected": "HELLO\nhello\n5\nell\nolleh\nababab\n66\nHEL\n"
+},
+{
+"name": "colon-on-variable",
+"code": "local s=\"World\"\nprint(s:upper())\nprint(s:len())\nprint(s:sub(-3))\nprint(s:rep(2,\".\"))\nlocal t=s:lower()\nprint(t:byte(1))\nprint((s:reverse()):lower())\n",
+"expected": "WORLD\n5\nrld\nWorld.World\n119\ndlrow\n"
+},
+{
+"name": "number-coercion",
+"code": "print(string.len(12345))\nprint(string.sub(12345,2,4))\nprint(string.rep(7,3))\nprint(string.byte(65))\nprint(string.reverse(1234))\nprint(string.upper(\"x\")..string.len(3.14))\nprint(string.sub(-12,1,2))\n",
+"expected": "5\n234\n777\n54\n4321\nX4\n-1\n"
+},
+{
+"name": "embedded-null",
+"code": "local s=\"a\\0b\\0c\"\nprint(#s)\nprint(string.len(s))\nprint(string.byte(s,1,5))\nprint(string.sub(s,2,2)==\"\\0\")\nprint(string.upper(s)==\"A\\0B\\0C\")\nprint(string.byte(string.reverse(s),1,5))\n",
+"expected": "5\n5\n97\t0\t98\t0\t99\ntrue\ntrue\n99\t0\t98\t0\t97\n"
+},
+{
+"name": "char-byte-roundtrip",
+"code": "local t={}\nfor i=0,255 do t[i+1]=string.char(i) end\nlocal big=table.concat(t)\nprint(#big)\nprint(string.byte(big,1))\nprint(string.byte(big,256))\nprint(string.byte(big,128))\nlocal ok=true\nfor i=0,255 do if string.byte(big,i+1)~=i then ok=false end end\nprint(ok)\n",
+"expected": "256\n0\n255\n127\ntrue\n"
+},
+{
+"name": "error-types",
+"code": "local function cls(f,...)\n  local ok,e=pcall(f,...)\n  return ok, type(e)\nend\nprint(cls(string.char,256))\nprint(cls(string.char,-1))\nprint(cls(string.char,3.5))\nprint(cls(string.byte,\"x\",{}))\nprint(cls(string.rep,\"x\",1,{}))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "float-index-coercion",
+"code": "print(string.sub(\"hello\",2.0,4.0))\nprint(math.type(string.byte(\"A\")))\nprint(string.byte(\"ABC\",2.0))\nprint(string.rep(\"ab\",3.0))\nprint(string.char(66.0,67.0))\n",
+"expected": "ell\ninteger\n66\nababab\nBC\n"
+},
+{
+"name": "long-and-special",
+"code": "print(string.rep(\"=\",20))\nprint((\"a\"):rep(0)==\"\")\nprint(string.upper(\"the quick brown fox\"))\nprint(string.sub(\"0123456789\",4,7))\nprint(string.sub(\"0123456789\",-4))\nprint(string.reverse(\"0123456789\"))\n",
+"expected": "====================\ntrue\nTHE QUICK BROWN FOX\n3456\n6789\n9876543210\n"
+},
+{
+"name": "mixed-chain",
+"code": "local s=\"Hello World\"\nprint(s:upper():reverse())\nprint(s:sub(1,5):lower())\nprint(s:rep(2,\"|\"))\nprint(#s:rep(3))\nprint(s:byte(1),s:byte(-1))\nprint((\"  trim  \"):len())\n",
+"expected": "DLROW OLLEH\nhello\nHello World|Hello World\n33\n72\t100\n8\n"
+}
+]
+},
+{
+"topic": "string_format",
+"tests": [
+{
+"name": "basic-int",
+"code": "print(string.format(\"%d %i %u\", 42, -7, 100))\nprint(string.format(\"%o %x %X\", 64, 255, 255))\nprint(string.format(\"%X\", 4294967295))\nprint(string.format(\"%o\", 8))\n",
+"expected": "42 -7 100\n100 ff FF\nFFFFFFFF\n10\n"
+},
+{
+"name": "int-width-flags",
+"code": "print(string.format(\"%5d|%-5d|%05d\", 42, 42, 42))\nprint(string.format(\"%+d %+d % d\", 5, -5, 5))\nprint(string.format(\"%#x %#o %#X\", 255, 64, 255))\nprint(string.format(\"%08d|%-8d|\", -42, -42))\n",
+"expected": "   42|42   |00042\n+5 -5  5\n0xff 0100 0XFF\n-0000042|-42     |\n"
+},
+{
+"name": "int-precision",
+"code": "print(string.format(\"%.5d\", 42))\nprint(string.format(\"%.5d\", -42))\nprint(string.format(\"%8.5d|%-8.5d|\", 42, 42))\nprint(string.format(\"[%.0d]\", 0))\nprint(string.format(\"[%.3d]\", 7))\n",
+"expected": "00042\n-00042\n   00042|00042   |\n[]\n[007]\n"
+},
+{
+"name": "int-float-and-extremes",
+"code": "print(string.format(\"%d\", 3.0))\nprint(string.format(\"%x\", 255.0))\nprint(string.format(\"%d\", math.maxinteger))\nprint(string.format(\"%d\", math.mininteger))\nprint(string.format(\"%x %u\", -1, -1))\nprint(string.format(\"%o\", -1))\n",
+"expected": "3\nff\n9223372036854775807\n-9223372036854775808\nffffffffffffffff 18446744073709551615\n1777777777777777777777\n"
+},
+{
+"name": "float-f",
+"code": "print(string.format(\"%f\", 3.14159))\nprint(string.format(\"%.2f\", 3.14159))\nprint(string.format(\"%10.2f|%-10.2f|\", 3.14159, 3.14159))\nprint(string.format(\"%+08.3f\", 2.5))\nprint(string.format(\"%.0f %.0f %.0f %.0f\", 2.5, 3.5, 0.5, 1.5))\n",
+"expected": "3.141590\n3.14\n      3.14|3.14      |\n+002.500\n2 4 0 2\n"
+},
+{
+"name": "float-e-g",
+"code": "print(string.format(\"%e %E\", 12345.678, 12345.678))\nprint(string.format(\"%.2e\", 12345.678))\nprint(string.format(\"%g %G\", 0.0001, 100000000))\nprint(string.format(\"%g\", 100000))\nprint(string.format(\"%g\", 1000000))\nprint(string.format(\"%g\", 0.00001))\nprint(string.format(\"%.10g\", 1/3))\n",
+"expected": "1.234568e+04 1.234568E+04\n1.23e+04\n0.0001 1E+08\n100000\n1e+06\n1e-05\n0.3333333333\n"
+},
+{
+"name": "g-details",
+"code": "print(string.format(\"%g\", 1.5))\nprint(string.format(\"%g\", 1.0))\nprint(string.format(\"%.3g\", 3.14159))\nprint(string.format(\"%#g\", 1.0))\nprint(string.format(\"%#.3g\", 1.0))\nprint(string.format(\"%g\", 1234567))\nprint(string.format(\"%g\", 12345678))\n",
+"expected": "1.5\n1\n3.14\n1.00000\n1.00\n1.23457e+06\n1.23457e+07\n"
+},
+{
+"name": "hexfloat-a",
+"code": "print(string.format(\"%a\", 1.0))\nprint(string.format(\"%a\", 0.5))\nprint(string.format(\"%a\", 2.0))\nprint(string.format(\"%A\", 1.0))\nprint(string.format(\"%a\", 0.0))\nprint(string.format(\"%a\", 0.25))\n",
+"expected": "0x1p+0\n0x1p-1\n0x1p+1\n0X1P+0\n0x0p+0\n0x1p-2\n"
+},
+{
+"name": "string-s",
+"code": "print(string.format(\"%s\", \"hello\"))\nprint(string.format(\"%10s|%-10s|\", \"hi\", \"hi\"))\nprint(string.format(\"%.3s\", \"hello\"))\nprint(string.format(\"%10.3s|%-10.3s|\", \"hello\", \"hello\"))\nprint(string.format(\"%5.5s\", \"hi\"))\n",
+"expected": "hello\n        hi|hi        |\nhel\n       hel|hel       |\n   hi\n"
+},
+{
+"name": "string-coerce",
+"code": "print(string.format(\"%s\", 42))\nprint(string.format(\"%s\", 3.0))\nprint(string.format(\"%s\", 3.14))\nprint(string.format(\"%s\", 1e100))\nprint(string.format(\"%s\", true))\nprint(string.format(\"%s\", false))\nprint(string.format(\"%s\", nil))\nprint(string.format(\"%8s|%8s|\", true, nil))\n",
+"expected": "42\n3.0\n3.14\n1e+100\ntrue\nfalse\nnil\n    true|     nil|\n"
+},
+{
+"name": "char-c",
+"code": "print(string.format(\"%c%c%c\", 72, 73, 33))\nprint(string.format(\"%c\", 65))\nlocal s = string.format(\"A%cB\", 0)\nprint(#s, s:byte(1), s:byte(2), s:byte(3))\nprint(string.format(\"%5c|%-5c|\", 88, 88))\n",
+"expected": "HI!\nA\n3\t65\t0\t66\n    X|X    |\n"
+},
+{
+"name": "quote-string",
+"code": "print(string.format(\"%q\", 'he said \"hi\"'))\nprint(string.format(\"%q\", \"back\\\\slash\"))\nprint(string.format(\"%q\", \"zero\\0byte\\1ctrl\"))\nprint(string.format(\"%q\", \"tab\\tand\\rreturn\"))\n",
+"expected": "\"he said \\\"hi\\\"\"\n\"back\\\\slash\"\n\"zero\\0byte\\1ctrl\"\n\"tab\\9and\\13return\"\n"
+},
+{
+"name": "quote-numbers",
+"code": "print(string.format(\"%q\", 42))\nprint(string.format(\"%q\", math.mininteger))\nprint(string.format(\"%q\", math.maxinteger))\nprint(string.format(\"%q\", 3.5))\nprint(string.format(\"%q\", 1/0))\nprint(string.format(\"%q\", -1/0))\nprint(string.format(\"%q\", 0/0))\nprint(string.format(\"%q\", true))\nprint(string.format(\"%q\", nil))\n",
+"expected": "42\n0x8000000000000000\n9223372036854775807\n0x1.cp+1\n1e9999\n-1e9999\n(0/0)\ntrue\nnil\n"
+},
+{
+"name": "quote-newline",
+"code": "local q = string.format(\"%q\", \"line1\\nline2\")\nprint(#q)\nprint(q:byte(1), q:byte(7), q:byte(8))\nprint(q == '\"line1\\\\\\nline2\"')\n",
+"expected": "14\n34\t92\t10\ntrue\n"
+},
+{
+"name": "percent",
+"code": "print(string.format(\"100%%\"))\nprint(string.format(\"%d%% done\", 50))\nprint(string.format(\"a%%b%%c\"))\nprint(string.format(\"%%%d%%\", 7))\n",
+"expected": "100%\n50% done\na%b%c\n%7%\n"
+},
+{
+"name": "string-to-number-coerce",
+"code": "print(string.format(\"%d\", \"42\"))\nprint(string.format(\"%d\", \"  42  \"))\nprint(string.format(\"%d\", \"0x1A\"))\nprint(string.format(\"%f\", \"3.5\"))\nprint(string.format(\"%x\", \"255\"))\nprint(string.format(\"%i\", \"-99\"))\n",
+"expected": "42\n42\n26\n3.500000\nff\n-99\n"
+},
+{
+"name": "special-floats",
+"code": "print(string.format(\"%f\", 1/0))\nprint(string.format(\"%f\", -1/0))\nprint(string.format(\"%e\", 1/0))\nprint(string.format(\"%g\", -1/0))\nprint(string.format(\"%f\", -0.0))\nprint(string.format(\"%d\", -0.0))\nprint(string.format(\"%g\", -0.0))\nlocal nan = string.format(\"%f\", 0/0)\nprint(nan:lower():find(\"nan\") ~= nil)\n",
+"expected": "inf\n-inf\ninf\n-inf\n-0.000000\n0\n-0\ntrue\n"
+},
+{
+"name": "error-cases",
+"code": "local ok1,e1 = pcall(string.format, \"%d\")\nprint(ok1, type(e1))\nlocal ok2,e2 = pcall(string.format, \"%d\", 1.5)\nprint(ok2, type(e2))\nlocal ok3,e3 = pcall(string.format, \"%d\", {})\nprint(ok3, type(e3))\nlocal ok4,e4 = pcall(string.format, \"%d\", \"abc\")\nprint(ok4, type(e4))\nlocal ok5,e5 = pcall(string.format, \"%y\", 1)\nprint(ok5, type(e5))\nlocal ok6 = pcall(string.format, \"%x\", 1.5)\nprint(ok6)\nlocal ok7 = pcall(string.format, \"%s\")\nprint(ok7)\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\nfalse\n"
+},
+{
+"name": "mixed-combos",
+"code": "print(string.format(\"name=%s age=%d height=%.2f ok=%s\", \"Bob\", 30, 1.755, true))\nprint(string.format(\"[%5.2f][%+08.3f][%-6d]\", 3.14159, 2.5, 7))\nprint(string.format(\"%x %X %#x %o\", 3735928559, 3735928559, 255, 64))\nprint(string.format(\"hex=%X dec=%d oct=%o\", 255, 255, 255))\n",
+"expected": "name=Bob age=30 height=1.75 ok=true\n[ 3.14][+002.500][7     ]\ndeadbeef DEADBEEF 0xff 100\nhex=FF dec=255 oct=377\n"
+},
+{
+"name": "more-flag-combos",
+"code": "print(string.format(\"%05.2f\", 3.1))\nprint(string.format(\"% d % d\", 5, -5))\nprint(string.format(\"%+.2e\", 1.0))\nprint(string.format(\"%-+8.1f|\", 3.14))\nprint(string.format(\"%020.5e\", 1234.5))\n",
+"expected": "03.10\n 5 -5\n+1.00e+00\n+3.1    |\n0000000001.23450e+03\n"
+}
+]
+},
+{
+"topic": "pattern_find_match",
+"tests": [
+{
+"name": "classes-basic",
+"code": "print(string.match(\"abc123\", \"%a+\"))\nprint(string.match(\"abc123\", \"%d+\"))\nprint(string.match(\"  abc  \", \"%s+\"))\nprint(string.match(\"abc_123\", \"%w+\"))\nprint(string.match(\"Hello!\", \"%p\"))\nprint(string.match(\"Hello\", \"%u\"))\nprint(string.match(\"Hello\", \"%l+\"))\nprint(string.match(\"deadBEEF\", \"%x+\"))\n",
+"expected": "abc\n123\n  \nabc\n!\nH\nello\ndeadBEEF\n"
+},
+{
+"name": "classes-complement",
+"code": "print(string.match(\"abc123\", \"%D+\"))\nprint(string.match(\"   x\", \"%S\"))\nprint(string.match(\"abc def\", \"%A+\"))\nprint(string.match(\"hello world\", \"%W\"))\nprint(string.match(\"abc 123\", \"%P+\"))\nprint(string.match(\"123 abc\", \"%U+\"))\nprint(string.match(\"ABCdef\", \"%L+\"))\n",
+"expected": "abc\nx\n \n \nabc 123\n123 abc\nABC\n"
+},
+{
+"name": "find-basic-init",
+"code": "print(string.find(\"hello world\", \"world\"))\nprint(string.find(\"hello\", \"l\"))\nprint(string.find(\"hello\", \"xyz\"))\nprint(string.find(\"aaa\", \"a\", 2))\nprint(string.find(\"hello\", \"l\", -2))\nprint(string.find(\"hello\", \"l\", -10))\nprint(string.find(\"abc\", \"c\", 10))\n",
+"expected": "7\t11\n3\t3\nnil\n2\t2\n4\t4\n3\t3\nnil\n"
+},
+{
+"name": "anchors",
+"code": "print(string.find(\"aaa\", \"^a\"))\nprint(string.find(\"aaa\", \"a$\"))\nprint(string.find(\"\", \"^$\"))\nprint(string.match(\"xabc\", \"^a\"))\nprint(string.match(\"abc\", \"^a\"))\nprint(string.match(\"abc\", \"c$\"))\nprint(string.match(\"abcx\", \"c$\"))\nprint(string.match(\"123\", \"^%d+$\"))\nprint(string.match(\"12a\", \"^%d+$\"))\n",
+"expected": "1\t1\n3\t3\n1\t0\nnil\na\nc\nnil\n123\nnil\n"
+},
+{
+"name": "anchor-with-init",
+"code": "print(string.find(\"xxabc\", \"^abc\", 3))\nprint(string.find(\"xxabc\", \"^abc\"))\nprint(string.find(\"xxabc\", \"^abc\", 4))\nprint(string.match(\"hello\", \"^(h)(.-)o$\"))\n",
+"expected": "3\t5\nnil\nnil\nh\tell\n"
+},
+{
+"name": "empty-matches",
+"code": "print(string.find(\"abc\", \"\"))\nprint(string.find(\"abc\", \"\", 2))\nprint(string.find(\"abc\", \"x*\"))\nprint(string.match(\"abc\", \"b*\"))\nprint(string.match(\"xaaa\", \"a*\"))\nprint(string.match(\"aaa\", \"a*\"))\nprint(string.match(\"xaaa\", \"a+\"))\n",
+"expected": "1\t0\n2\t1\n1\t0\n\n\naaa\naaa\n"
+},
+{
+"name": "quantifiers",
+"code": "print(string.match(\"<a><b>\", \"<(.-)>\"))\nprint(string.match(\"<a><b>\", \"<(.*)>\"))\nprint(string.match(\"aaa\", \"a-\"))\nprint(string.match(\"123abc\", \"%d-%a\"))\nprint(string.match(\"color\", \"colou?r\"))\nprint(string.match(\"colour\", \"colou?r\"))\nprint(string.match(\"b\", \"a?b\"))\nprint(string.match(\"ab\", \"a?b\"))\n",
+"expected": "a\na><b\n\n123a\ncolor\ncolour\nb\nab\n"
+},
+{
+"name": "sets-ranges",
+"code": "print(string.match(\"a-b\", \"[%a%-]+\"))\nprint(string.match(\"h3llo\", \"[a-z0-9]+\"))\nprint(string.match(\"ABCdef\", \"[^a-z]+\"))\nprint(string.match(\"a.b.c\", \"[.]\"))\nprint(string.match(\"9-5\", \"[0-9-]+\"))\nprint(string.match(\"caterpillar\", \"[aeiou]+\"))\nprint(string.match(\"x_Y9\", \"[%w]+\"))\n",
+"expected": "a-b\nh3llo\nABC\n.\n9-5\na\nx\n"
+},
+{
+"name": "sets-special-chars",
+"code": "print(string.match(\"a]b\", \"[%]]\"))\nprint(string.match(\"]\", \"[]]\"))\nprint(string.find(\"a]b\", \"]\"))\nprint(string.match(\"xyz\", \"[]xyz]+\"))\nprint(string.match(\"a^b\", \"[%^]\"))\nprint(string.match(\"100%done\", \"[%%]\"))\n",
+"expected": "]\n]\n2\t2\nxyz\n^\n%\n"
+},
+{
+"name": "captures-multi",
+"code": "print(string.match(\"2024-06-25\", \"(%d+)-(%d+)-(%d+)\"))\nprint(string.match(\"key=value\", \"(%w+)=(%w+)\"))\nprint(string.match(\"hello\", \"(h)(e)(l)(l)(o)\"))\nprint(string.find(\"hello world\", \"(%w+) (%w+)\"))\nprint(string.match(\"abc123def456\", \"(.*)(%d%d%d)\"))\n",
+"expected": "2024\t06\t25\nkey\tvalue\nh\te\tl\tl\to\n1\t11\thello\tworld\nabc123def\t456\n"
+},
+{
+"name": "captures-backref",
+"code": "print(string.find(\"abcabc\", \"(abc)%1\"))\nprint(string.match(\"hello\", \"(l)%1\"))\nprint(string.find(\"xx yy\", \"(.)%1\"))\nprint(string.match(\"nono\", \"(..)%1\"))\nprint(string.match(\"abab\", \"(..)%1\"))\n",
+"expected": "1\t6\tabc\nl\n1\t2\tx\nno\nab\n"
+},
+{
+"name": "position-captures",
+"code": "print(string.match(\"hello\", \"l()l\"))\nprint(string.find(\"hello\", \"()ll()\"))\nprint(string.match(\"abc\", \"(a)()(c?)\"))\nprint(string.match(\"  word\", \"()%a\"))\nlocal t = {}\nfor p in string.gmatch(\"a bb ccc\", \"()%a+\") do t[#t+1]=p end\nprint(table.concat(t, \" \"))\n",
+"expected": "4\n3\t4\t3\t5\na\t2\t\n3\n1 3 6\n"
+},
+{
+"name": "balanced-b",
+"code": "print(string.match(\"(a(b)c)\", \"%b()\"))\nprint(string.match(\"a (b) c\", \"%b()\"))\nprint(string.match(\"{x{y}z}rest\", \"%b{}\"))\nprint(string.find(\"no match here\", \"%b()\"))\nprint(string.match(\"<<>>\", \"%b<>\"))\nprint(string.match(\"|a|b|c|\", \"%b||\"))\n",
+"expected": "(a(b)c)\n(b)\n{x{y}z}\nnil\n<<>>\n|a|\n"
+},
+{
+"name": "frontier-f",
+"code": "local t = {}\nfor w in string.gmatch(\"THE (quick) fox\", \"%f[%a]%a+\") do t[#t+1]=w end\nprint(table.concat(t, \",\"))\nprint(string.find(\"hello\", \"%f[%w]\"))\nprint(string.find(\"  hi\", \"%f[%w]\"))\nlocal p = {}\nfor x in string.gmatch(\"a bb ccc\", \"()%f[%a]\") do p[#p+1]=x end\nprint(table.concat(p, \" \"))\n",
+"expected": "THE,quick,fox\n1\t0\n3\t2\n1 3 6\n"
+},
+{
+"name": "plain-find",
+"code": "print(string.find(\"a.b.c\", \".\", 1, true))\nprint(string.find(\"a.b.c\", \".\"))\nprint(string.find(\"1+1=2\", \"+\", 1, true))\nprint(string.find(\"(x)\", \"(x)\", 1, true))\nprint(string.find(\"100%\", \"%\", 1, true))\nprint(string.find(\"hello\", \"ell\", 1, true))\n",
+"expected": "2\t2\n1\t1\n2\t2\n1\t3\n4\t4\n2\t4\n"
+},
+{
+"name": "number-coercion",
+"code": "print(string.find(12345, \"34\"))\nprint(string.match(3.14, \"%d+\"))\nprint(string.match(100, \"0+\"))\nprint(string.match(3.0, \"%d+%.%d+\"))\nprint(string.match(10, \"%d+\"))\nprint(string.match(-5, \"%-%d\"))\nprint(string.find(\"x\", 120))\n",
+"expected": "3\t4\n3\n00\n3.0\n10\n-5\nnil\n"
+},
+{
+"name": "malformed-pattern-errors",
+"code": "local function chk(f, ...)\n  local ok, e = pcall(f, ...)\n  print(ok, type(e))\nend\nchk(string.match, \"abc\", \"(\")\nchk(string.match, \"abc\", \"[a\")\nchk(string.match, \"abc\", \"a%\")\nchk(string.find, \"abc\", \"%1\")\nchk(string.match, \"abc\", \"%f\")\nchk(string.match, \"abc\", \"%bx\")\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "gmatch-collect",
+"code": "local t = {}\nfor k,v in string.gmatch(\"a=1,b=2,c=3\", \"(%w+)=(%w+)\") do t[#t+1]=k..v end\ntable.sort(t)\nprint(table.concat(t, \" \"))\nlocal n = 0\nfor _ in string.gmatch(\"one two three four\", \"%a+\") do n = n + 1 end\nprint(n)\nlocal words = {}\nfor w in string.gmatch(\"  spaced   out  text \", \"%S+\") do words[#words+1]=w end\nprint(table.concat(words, \"|\"))\n",
+"expected": "a1 b2 c3\n4\nspaced|out|text\n"
+},
+{
+"name": "dot-any-and-nul",
+"code": "local s = \"a\\0b\"\nprint(#s, string.find(s, \".\"))\nprint(string.find(s, \"\\0\"))\nprint(string.match(\"a.b.c\", \"a.b\"))\nprint(string.match(\"axb\", \"a.b\"))\nprint(string.match(\"ab\", \"a.b\"))\n",
+"expected": "3\t1\t1\n2\t2\na.b\naxb\nnil\n"
+}
+]
+},
+{
+"topic": "pattern_gsub_gmatch",
+"tests": [
+{
+"name": "gsub-basic-string-repl",
+"code": "print(string.gsub(\"hello world\", \"o\", \"0\"))\nprint(string.gsub(\"hello world\", \"o\", \"0\", 1))\nprint((\"hello\"):gsub(\"l\", \"L\"))\nprint(string.gsub(\"aaa\", \"a\", \"b\", 0))\n",
+"expected": "hell0 w0rld\t2\nhell0 world\t1\nheLLo\t2\naaa\t0\n"
+},
+{
+"name": "gsub-capture-refs",
+"code": "print(string.gsub(\"hello world\", \"(%w+)\", \"<%1>\"))\nprint(string.gsub(\"hello world\", \"(%w+) (%w+)\", \"%2 %1\"))\nprint(string.gsub(\"abc\", \"(.)(.)\", \"%2%1\"))\nprint(string.gsub(\"key=value\", \"(%w+)=(%w+)\", \"%1 is %2\"))\n",
+"expected": "<hello> <world>\t2\nworld hello\t1\nbac\t1\nkey is value\t1\n"
+},
+{
+"name": "gsub-percent-zero-wholematch",
+"code": "print(string.gsub(\"hello\", \"%w\", \"[%0]\"))\nprint(string.gsub(\"hello\", \"l+\", \"(%0)\"))\nprint(string.gsub(\"abc\", \"b\", \"%1\"))\n",
+"expected": "[h][e][l][l][o]\t5\nhe(ll)o\t1\nabc\t1\n"
+},
+{
+"name": "gsub-empty-matches",
+"code": "print(string.gsub(\"abc\", \"\", \"-\"))\nprint(string.gsub(\"\", \"\", \"-\"))\nprint(string.gsub(\"hello\", \"x*\", \"-\"))\nprint(string.gsub(\"a\", \"a*\", \"-\"))\n",
+"expected": "-a-b-c-\t4\n-\t1\n-h-e-l-l-o-\t6\n-\t1\n"
+},
+{
+"name": "gsub-empty-nonempty-advance",
+"code": "print(string.gsub(\"hello\", \"l*\", \".\"))\nprint(string.gsub(\"hello\", \"l*\", \"[%0]\"))\nprint(string.gsub(\"aaa bbb\", \"%a*\", \"<%0>\"))\nprint(string.gsub(\"abc\", \"%a*\", \"(%0)\"))\n",
+"expected": ".h.e.o.\t4\n[]h[]e[ll]o[]\t4\n<aaa> <bbb>\t2\n(abc)\t1\n"
+},
+{
+"name": "gsub-table-repl",
+"code": "local t = {hello=\"HI\", world=\"EARTH\"}\nprint(string.gsub(\"hello world\", \"%w+\", t))\nlocal t2 = {name=\"Bob\"}\nprint(string.gsub(\"$name is $age\", \"%$(%w+)\", t2))\nlocal t3 = {a=false, b=\"B\"}\nprint(string.gsub(\"a b\", \"%w\", t3))\n",
+"expected": "HI EARTH\t2\nBob is $age\t2\na B\t2\n"
+},
+{
+"name": "gsub-table-number-keys-values",
+"code": "local t = {}\nt[\"1\"] = \"one\"\nprint(string.gsub(\"1 2\", \"%d\", t))\nlocal tv = {a = 5, b = 2.5}\nprint(string.gsub(\"a b\", \"%a\", tv))\n",
+"expected": "one 2\t2\n5 2.5\t2\n"
+},
+{
+"name": "gsub-function-repl",
+"code": "print(string.gsub(\"hello world\", \"%w+\", function(w) return w:upper() end))\nprint(string.gsub(\"hello\", \"l\", function() return nil end))\nprint(string.gsub(\"hello\", \"l\", function() return false end))\nprint(string.gsub(\"a=1,b=2\", \"(%w)=(%w)\", function(k,v) return k..v end))\n",
+"expected": "HELLO WORLD\t2\nhello\t2\nhello\t2\na1,b2\t2\n"
+},
+{
+"name": "gsub-function-number-coercion",
+"code": "print(string.gsub(\"x\", \"x\", function() return 3.0 end))\nprint(string.gsub(\"x\", \"x\", function() return 3 end))\nprint(string.gsub(\"a b c\", \"%a\", function(x) return 1 end))\nlocal ok, e = pcall(string.gsub, \"x\", \"x\", function() return {} end)\nprint(ok, type(e))\n",
+"expected": "3.0\t1\n3\t1\n1 1 1\t3\nfalse\tstring\n"
+},
+{
+"name": "gmatch-basic",
+"code": "for w in string.gmatch(\"a,b,c\", \"[^,]+\") do io.write(w, \" \") end\nprint()\nfor k, v in string.gmatch(\"a=1, b=2, c=3\", \"(%w+)=(%w+)\") do io.write(k, \":\", v, \" \") end\nprint()\nlocal n = 0\nfor w in (\"hello world foo\"):gmatch(\"%a+\") do n = n + 1 end\nprint(n)\n",
+"expected": "a b c \na:1 b:2 c:3 \n3\n"
+},
+{
+"name": "gmatch-empty-and-star",
+"code": "local r = {}\nfor s in string.gmatch(\"abc\", \"\") do r[#r+1] = \"[\"..s..\"]\" end\nprint(table.concat(r))\nlocal r2 = {}\nfor s in string.gmatch(\"aaa\", \"a*\") do r2[#r2+1] = \"<\"..s..\">\" end\nprint(table.concat(r2))\nlocal r3 = {}\nfor s in string.gmatch(\"xax\", \"a*\") do r3[#r3+1] = \"<\"..s..\">\" end\nprint(table.concat(r3))\n",
+"expected": "[][][][]\n<aaa>\n<><a><>\n"
+},
+{
+"name": "gmatch-init-and-position",
+"code": "local r = {}\nfor s in string.gmatch(\"hello world\", \"%a+\", 7) do r[#r+1] = s end\nprint(table.concat(r, \",\"))\nfor pos in string.gmatch(\"abc\", \"()\") do io.write(pos, \" \") end\nprint()\n",
+"expected": "world\n1 2 3 4 \n"
+},
+{
+"name": "gmatch-sort-and-sum",
+"code": "local words = {}\nfor w in (\"zebra apple mango banana\"):gmatch(\"%a+\") do words[#words+1] = w end\ntable.sort(words)\nprint(table.concat(words, \",\"))\nlocal sum = 0\nfor n in (\"3 14 159 26\"):gmatch(\"%d+\") do sum = sum + tonumber(n) end\nprint(sum)\n",
+"expected": "apple,banana,mango,zebra\n202\n"
+},
+{
+"name": "gsub-anchored",
+"code": "print(string.gsub(\"hello\", \"^h\", \"H\"))\nprint(string.gsub(\"aaa\", \"^a\", \"b\"))\nprint(string.gsub(\"aaaa\", \"^a+\", \"X\"))\n",
+"expected": "Hello\t1\nbaa\t1\nX\t1\n"
+},
+{
+"name": "gsub-percent-literal-and-errors",
+"code": "print(string.gsub(\"50\", \"%d+\", \"%0%%\"))\nprint(string.gsub(\"x\", \"x\", \"100%%\"))\nprint(pcall(string.gsub, \"x\", \"x\", \"%a\"))\nprint(pcall(string.gsub, \"abc\", \"(a)\", \"%2\"))\n",
+"expected": "50%\t1\n100%\t1\nfalse\tinvalid use of '%' in replacement string\nfalse\tinvalid capture index %2\n"
+},
+{
+"name": "gsub-count-edge-cases",
+"code": "print(string.gsub(\"ab\", \"%a\", \"X\", 100))\nprint(string.gsub(\"abc\", \"a\", \"b\", -1))\nprint(string.gsub(\"aaa\", \"a\", \"b\", 2.0))\nprint(string.gsub(\"aaa\", \"a\", \"aa\", 2))\n",
+"expected": "XX\t2\nabc\t0\nbba\t2\naaaaa\t2\n"
+},
+{
+"name": "gsub-return-and-count",
+"code": "local s, n = string.gsub(\"the quick brown fox\", \"%a+\", \"X\")\nprint(s, n)\nprint((string.gsub(\"aaa\", \"a\", \"b\")))\nlocal _, c = string.gsub(\"hello\", \"l\", \"\")\nprint(c)\n",
+"expected": "X X X X\t4\nbbb\n2\n"
+},
+{
+"name": "gsub-magic-chars-escape",
+"code": "print(string.gsub(\"a.b.c\", \"%.\", \"-\"))\nprint(string.gsub(\"1+1=2\", \"%+\", \" plus \"))\nprint(string.gsub(\"(test)\", \"%((%w+)%)\", \"%1\"))\nprint(string.gsub(\"a   b    c\", \"%s+\", \" \"))\n",
+"expected": "a-b-c\t2\n1 plus 1=2\t1\ntest\t1\na b c\t2\n"
+},
+{
+"name": "gsub-char-classes",
+"code": "print(string.gsub(\"Hello World 123\", \"%u\", \"_\"))\nprint(string.gsub(\"Hello World 123\", \"%d\", \"#\"))\nprint(string.gsub(\"a1b2c3\", \"[a-c]\", \"*\"))\nprint(string.gsub(\"a1b2c3\", \"[^%d]\", \"*\"))\n",
+"expected": "_ello _orld 123\t2\nHello World ###\t3\n*1*2*3\t3\n*1*2*3\t3\n"
+},
+{
+"name": "gsub-position-captures",
+"code": "print(string.gsub(\"hello\", \"()l\", \"%1\"))\nprint(string.gsub(\"ab\", \"()\", \"%1\"))\nprint(string.gsub(\"ab\", \"()(%a)\", function(pos, ch) return pos..ch end))\nlocal t = {}\nt[1] = \"FIRST\"\nprint(string.gsub(\"xyz\", \"()x\", t))\n",
+"expected": "he34o\t2\n1a2b3\t3\n1a2b\t2\nFIRSTyz\t1\n"
+},
+{
+"name": "gsub-balanced-and-backref",
+"code": "print(string.gsub(\"(a(b)c)\", \"%b()\", \"X\"))\nprint(string.gsub(\"f(g(x),h(y))\", \"%b()\", \"Z\"))\nprint(string.gsub(\"hello\", \"(l)%1\", \"LL\"))\nprint(string.gsub(\"aa bb cc\", \"(%a)%1\", \"X\"))\n",
+"expected": "X\t1\nfZ\t1\nheLLo\t1\nX X X\t3\n"
+},
+{
+"name": "gsub-frontier",
+"code": "print(string.gsub(\"THE (quick) fox\", \"%f[%a]%a+\", \"X\"))\n",
+"expected": "X (X) X\t3\n"
+},
+{
+"name": "gsub-lazy-and-split",
+"code": "print(string.gsub(\"<a><b>\", \"<(.-)>\", \"[%1]\"))\nprint(string.gsub(\"aXbXc\", \"(.-)X\", \"%1;\"))\nlocal function split(s, sep)\n  local parts = {}\n  for p in (s..sep):gmatch(\"(.-)\"..sep) do parts[#parts+1] = p end\n  return parts\nend\nlocal p = split(\"a,b,,c\", \",\")\nprint(#p, table.concat(p, \"|\"))\n",
+"expected": "[a][b]\t2\na;b;c\t2\n4\ta|b||c\n"
+},
+{
+"name": "gsub-number-coercion-args",
+"code": "print(string.gsub(12321, \"2\", \"_\"))\nprint(string.gsub(\"a1a1\", 1, \"X\"))\nprint(string.gsub(\"xyx\", \"x\", 9))\n",
+"expected": "1_3_1\t2\naXaX\t2\n9y9\t2\n"
+},
+{
+"name": "gsub-malformed-pattern-errors",
+"code": "print(pcall(string.gsub, \"abc\", \"[a\", \"X\"))\nprint(pcall(string.gsub, \"abc\", \"%\", \"X\"))\nlocal ok = pcall(function() for x in string.gmatch(\"a\", \"(\") do end end)\nprint(ok)\n",
+"expected": "false\tmalformed pattern (missing ']')\nfalse\tmalformed pattern (ends with '%')\nfalse\n"
+},
+{
+"name": "gsub-multi-capture-repl",
+"code": "print(string.gsub(\"2023-06-25\", \"(%d+)-(%d+)-(%d+)\", \"%3/%2/%1\"))\nprint(string.gsub(\"ab\", \"(%a)\", \"%1%1\"))\nprint(string.gsub(\"a\", \"a\", \"aa\"))\n",
+"expected": "25/06/2023\t1\naabb\t2\naa\t1\n"
+},
+{
+"name": "gmatch-multi-capture",
+"code": "local r = {}\nfor a, b in string.gmatch(\"a1b2\", \"(%a)(%d)\") do r[#r+1] = a..b end\nprint(table.concat(r, \",\"))\nlocal cnt = 0\nfor s in string.gmatch(\"xyz\", \"a-\") do cnt = cnt + 1 end\nprint(cnt)\n",
+"expected": "a1,b2\n4\n"
+}
+]
+},
+{
+"topic": "table_core",
+"tests": [
+{
+"name": "array-basic",
+"code": "local t = {10, 20, 30}\nprint(#t)\nprint(t[1], t[2], t[3])\nprint(t[0], t[4])\nprint(math.type(#t))\n",
+"expected": "3\n10\t20\t30\nnil\tnil\ninteger\n"
+},
+{
+"name": "trailing-multi-last",
+"code": "local function f() return 1, 2, 3 end\nlocal t = {f()}\nprint(#t, t[1], t[2], t[3])\nlocal t2 = {0, f()}\nprint(#t2, t2[1], t2[4])\n",
+"expected": "3\t1\t2\t3\n4\t0\t3\n"
+},
+{
+"name": "multi-not-last-truncated",
+"code": "local function f() return 1, 2, 3 end\nlocal t = {f(), 100}\nprint(#t, t[1], t[2])\nlocal t2 = {(f())}\nprint(#t2, t2[1])\nlocal t3 = {f(), f()}\nprint(#t3, t3[1], t3[2], t3[3], t3[4])\n",
+"expected": "2\t1\t100\n1\t1\n4\t1\t1\t2\t3\n"
+},
+{
+"name": "keyed-constructor",
+"code": "local t = {x = 1, [\"y\"] = 2, z = 3, [10] = 99}\nprint(t.x, t.y, t.z, t[10])\nprint(#t)\n",
+"expected": "1\t2\t3\t99\n0\n"
+},
+{
+"name": "mixed-constructor",
+"code": "local t = {1, 2, 3, name = \"lua\", [5] = 50}\nprint(#t, t[1], t[3], t.name, t[5])\n",
+"expected": "3\t1\t3\tlua\t50\n"
+},
+{
+"name": "separators",
+"code": "local a = {1, 2; 3, 4}\nprint(#a, a[3])\nlocal b = {1, 2, 3,}\nprint(#b)\nlocal c = {1; 2; 3;}\nprint(#c)\nlocal d = {}\nprint(#d)\n",
+"expected": "4\t3\n3\n3\n0\n"
+},
+{
+"name": "float-key-normalize",
+"code": "local t = {}\nt[1.0] = \"a\"\nprint(t[1])\nt[2] = \"b\"\nprint(t[2.0])\nlocal c = {[1.0] = \"x\", [2.0] = \"y\"}\nprint(c[1], c[2], #c)\n",
+"expected": "a\nb\nx\ty\t2\n"
+},
+{
+"name": "noninteger-float-key",
+"code": "local t = {}\nt[1.5] = \"half\"\nprint(t[1.5])\nprint(t[1], t[2])\nt[0] = \"zero\"\nt[-1] = \"neg\"\nprint(t[0], t[-1])\nprint(#t)\n",
+"expected": "half\nnil\tnil\nzero\tneg\n0\n"
+},
+{
+"name": "length-string",
+"code": "print(#\"hello\")\nprint(#\"\")\nprint(#\"a\\0b\")\nprint(math.type(#\"abc\"))\n",
+"expected": "5\n0\n3\ninteger\n"
+},
+{
+"name": "length-errors",
+"code": "local ok1, e1 = pcall(function() return #nil end)\nprint(ok1, type(e1))\nlocal ok2, e2 = pcall(function() return #5 end)\nprint(ok2, type(e2))\nlocal ok3, e3 = pcall(function() return #true end)\nprint(ok3, type(e3))\nlocal ok4 = pcall(function() return #print end)\nprint(ok4)\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\n"
+},
+{
+"name": "insert-end",
+"code": "local t = {1, 2, 3}\ntable.insert(t, 4)\nprint(#t, table.concat(t, \",\"))\ntable.insert(t, 5)\nprint(#t, table.concat(t, \",\"))\nlocal r = table.insert(t, 6)\nprint(r, #t)\n",
+"expected": "4\t1,2,3,4\n5\t1,2,3,4,5\nnil\t6\n"
+},
+{
+"name": "insert-position",
+"code": "local t = {1, 2, 3}\ntable.insert(t, 1, 0)\nprint(table.concat(t, \",\"))\ntable.insert(t, 3, 99)\nprint(table.concat(t, \",\"))\ntable.insert(t, #t + 1, 7)\nprint(table.concat(t, \",\"))\n",
+"expected": "0,1,2,3\n0,1,99,2,3\n0,1,99,2,3,7\n"
+},
+{
+"name": "remove-end",
+"code": "local t = {1, 2, 3, 4, 5}\nprint(table.remove(t))\nprint(#t, table.concat(t, \",\"))\nprint(table.remove(t, #t))\nprint(#t, table.concat(t, \",\"))\n",
+"expected": "5\n4\t1,2,3,4\n4\n3\t1,2,3\n"
+},
+{
+"name": "remove-position",
+"code": "local t = {10, 20, 30, 40}\nprint(table.remove(t, 1))\nprint(table.concat(t, \",\"))\nprint(table.remove(t, 2))\nprint(table.concat(t, \",\"))\nprint(#t)\n",
+"expected": "10\n20,30,40\n30\n20,40\n2\n"
+},
+{
+"name": "remove-boundary",
+"code": "local e = {}\nprint(table.remove(e))\nprint(#e)\nprint(table.remove(e, 0))\nlocal t = {1, 2, 3}\nprint(table.remove(t, 4))\nprint(table.concat(t, \",\"))\nprint(#t)\n",
+"expected": "nil\n0\nnil\nnil\n1,2,3\n3\n"
+},
+{
+"name": "insert-remove-errors",
+"code": "local function cls(f, ...)\n  local ok, e = pcall(f, ...)\n  return ok, type(e)\nend\nprint(cls(table.insert, {}))\nprint(cls(table.insert, {1,2,3}, 1, 2, 3))\nprint(cls(table.insert, {1,2,3}, 0, \"x\"))\nprint(cls(table.insert, {1,2,3}, 10, \"x\"))\nprint(cls(table.remove, {1,2,3}, 5))\nprint(cls(table.remove, {1,2,3}, -1))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "build-teardown",
+"code": "local s = {}\nfor i = 1, 6 do table.insert(s, i * i) end\nprint(#s, math.type(#s), table.concat(s, \",\"))\nfor i = 1, 6 do table.remove(s) end\nprint(#s)\n",
+"expected": "6\tinteger\t1,4,9,16,25,36\n0\n"
+},
+{
+"name": "insert-shift-verify",
+"code": "local t = {\"a\", \"b\", \"c\"}\ntable.insert(t, 2, \"X\")\nprint(t[1], t[2], t[3], t[4])\nprint(#t)\n",
+"expected": "a\tX\tb\tc\n4\n"
+},
+{
+"name": "remove-shift-verify",
+"code": "local t = {\"a\", \"b\", \"c\", \"d\"}\nlocal v = table.remove(t, 2)\nprint(v)\nprint(t[1], t[2], t[3], t[4])\nprint(#t)\n",
+"expected": "b\na\tc\td\tnil\n3\n"
+},
+{
+"name": "nested-constructors",
+"code": "local n = {{1, 2}, {3, 4}, {x = 5}}\nprint(n[1][1], n[1][2], n[2][1], n[2][2], n[3].x)\nprint(#n, #n[1], #n[2])\n",
+"expected": "1\t2\t3\t4\t5\n3\t2\t2\n"
+},
+{
+"name": "nil-shrink",
+"code": "local t = {1, 2, 3, 4}\nt[4] = nil\nprint(#t)\nt[3] = nil\nprint(#t)\nt[2] = nil\nprint(#t)\nt[1] = nil\nprint(#t)\n",
+"expected": "3\n2\n1\n0\n"
+},
+{
+"name": "pairs-sorted",
+"code": "local t = {a = 1, b = 2, c = 3, [1] = 10, [2] = 20}\nlocal keys = {}\nfor k in pairs(t) do keys[#keys + 1] = tostring(k) end\ntable.sort(keys)\nprint(table.concat(keys, \",\"))\nlocal cnt = 0\nfor _ in pairs(t) do cnt = cnt + 1 end\nprint(cnt)\nprint(#t)\n",
+"expected": "1,2,a,b,c\n5\n2\n"
+},
+{
+"name": "insert-front-repeated",
+"code": "local t = {}\nfor i = 1, 4 do table.insert(t, 1, i) end\nprint(table.concat(t, \",\"))\nprint(#t)\n",
+"expected": "4,3,2,1\n4\n"
+},
+{
+"name": "queue-remove-front",
+"code": "local t = {1, 2, 3, 4, 5}\nlocal out = {}\nwhile #t > 0 do\n  out[#out + 1] = table.remove(t, 1)\nend\nprint(table.concat(out, \",\"))\nprint(#t)\n",
+"expected": "1,2,3,4,5\n0\n"
+},
+{
+"name": "constructor-expressions",
+"code": "local a, b = 3, 4\nlocal t = {a, b, a + b, a * b}\nprint(t[1], t[2], t[3], t[4])\nprint(#t)\n",
+"expected": "3\t4\t7\t12\n4\n"
+},
+{
+"name": "insert-default-eq",
+"code": "local t = {1, 2, 3}\ntable.insert(t, #t + 1, 4)\nprint(table.concat(t, \",\"))\nlocal s = {1, 2, 3}\ntable.insert(s, 4)\nprint(table.concat(s, \",\"))\nprint(#t == #s)\n",
+"expected": "1,2,3,4\n1,2,3,4\ntrue\n"
+},
+{
+"name": "mixed-value-types",
+"code": "local t = {true, \"x\", 3.5, false}\nprint(#t)\nprint(t[1], t[2], t[3], t[4])\nprint(type(t[1]), type(t[2]), math.type(t[3]), type(t[4]))\n",
+"expected": "4\ntrue\tx\t3.5\tfalse\nboolean\tstring\tfloat\tboolean\n"
+},
+{
+"name": "concat-range",
+"code": "local t = {10, 20, 30, 40, 50}\nprint(table.concat(t, \"-\"))\nprint(table.concat(t, \"-\", 2, 4))\nprint(table.concat(t))\nprint(table.concat({}, \",\"))\n",
+"expected": "10-20-30-40-50\n20-30-40\n1020304050\n\n"
+}
+]
+},
+{
+"topic": "table_funcs",
+"tests": [
+{
+"name": "sort-default",
+"code": "local t = {5, 3, 8, 1, 9, 2, 7, 4, 6}\ntable.sort(t)\nprint(table.concat(t, \",\"))\nlocal s = {\"banana\", \"apple\", \"cherry\", \"date\"}\ntable.sort(s)\nprint(table.concat(s, \",\"))\n",
+"expected": "1,2,3,4,5,6,7,8,9\napple,banana,cherry,date\n"
+},
+{
+"name": "sort-custom-comparator",
+"code": "local t = {5, 3, 8, 1, 9, 2}\ntable.sort(t, function(a,b) return a > b end)\nprint(table.concat(t, \",\"))\nlocal s = {\"bb\",\"a\",\"ccc\",\"dd\",\"e\"}\ntable.sort(s, function(a,b)\n  if #a ~= #b then return #a < #b end\n  return a < b\nend)\nprint(table.concat(s, \",\"))\n",
+"expected": "9,8,5,3,2,1\na,e,bb,dd,ccc\n"
+},
+{
+"name": "sort-edge-sizes",
+"code": "local t = {3, 1, 2, 1, 3, 2}\ntable.sort(t)\nprint(table.concat(t, \",\"))\nlocal a = {42}\ntable.sort(a)\nprint(table.concat(a, \",\"))\nlocal b = {}\ntable.sort(b)\nprint(\"[\" .. table.concat(b, \",\") .. \"]\")\nlocal c = {2, 1}\ntable.sort(c)\nprint(table.concat(c, \",\"))\n",
+"expected": "1,1,2,2,3,3\n42\n[]\n1,2\n"
+},
+{
+"name": "sort-comparator-error",
+"code": "local t = {1, 2, 3}\nlocal ok, e = pcall(table.sort, t, function(a, b) error(\"boom\") end)\nprint(ok, type(e))\nlocal ok2, e2 = pcall(table.sort, {1,2,3}, function(a,b) error({code=5}) end)\nprint(ok2, type(e2))\nlocal u = {3, 1, 2}\ntable.sort(u, function(a, b) return a < b and 1 or nil end)\nprint(table.concat(u, \",\"))\n",
+"expected": "false\tstring\nfalse\ttable\n1,2,3\n"
+},
+{
+"name": "sort-int-float-mix",
+"code": "local t = {3, 1.5, 2, 0.5, 4, 2.5}\ntable.sort(t)\nprint(table.concat(t, \",\"))\nlocal v = {1.0, 4, 2.0, 3}\ntable.sort(v)\nprint(table.concat(v, \",\"))\nlocal w = {-3, -1, -2, 0}\ntable.sort(w)\nprint(table.concat(w, \",\"))\n",
+"expected": "0.5,1.5,2,2.5,3,4\n1.0,2.0,3,4\n-3,-2,-1,0\n"
+},
+{
+"name": "sort-strings",
+"code": "local t = {\"Z\", \"a\", \"B\", \"c\"}\ntable.sort(t)\nprint(table.concat(t, \",\"))\nlocal u = {\"Banana\", \"apple\", \"Cherry\"}\ntable.sort(u, function(a, b) return a:lower() < b:lower() end)\nprint(table.concat(u, \",\"))\nlocal v = {\"10\", \"2\", \"1\", \"20\"}\ntable.sort(v)\nprint(table.concat(v, \",\"))\n",
+"expected": "B,Z,a,c\napple,Banana,Cherry\n1,10,2,20\n"
+},
+{
+"name": "sort-table-of-tables",
+"code": "local people = {\n  {name=\"alice\", age=30},\n  {name=\"bob\", age=25},\n  {name=\"carol\", age=35},\n  {name=\"dave\", age=25},\n}\ntable.sort(people, function(a, b)\n  if a.age ~= b.age then return a.age < b.age end\n  return a.name < b.name\nend)\nfor _, p in ipairs(people) do\n  print(p.name, p.age)\nend\n",
+"expected": "bob\t25\ndave\t25\nalice\t30\ncarol\t35\n"
+},
+{
+"name": "concat-sep-i-j",
+"code": "local t = {10,20,30,40,50}\nprint(table.concat(t))\nprint(table.concat(t, \"-\"))\nprint(table.concat(t, \",\", 2))\nprint(table.concat(t, \",\", 2, 4))\nprint(table.concat(t, \",\", 3, 3))\nprint(\"[\" .. table.concat(t, \",\", 4, 2) .. \"]\")\n",
+"expected": "1020304050\n10-20-30-40-50\n20,30,40,50\n20,30,40\n30\n[]\n"
+},
+{
+"name": "concat-coercion-negative",
+"code": "local t = {1, 2.5, \"x\", 3, 4.0}\nprint(table.concat(t, \"|\"))\nlocal u = {}\nu[-1] = \"a\"; u[0] = \"b\"; u[1] = \"c\"; u[2] = \"d\"\nprint(table.concat(u, \",\", -1, 2))\nprint(\"[\" .. table.concat({}) .. \"]\")\nprint(\"[\" .. table.concat({}, \",\", 1, 0) .. \"]\")\n",
+"expected": "1|2.5|x|3|4.0\na,b,c,d\n[]\n[]\n"
+},
+{
+"name": "concat-number-formatting",
+"code": "local t = {1.0, 2.0, 3.0}\nprint(table.concat(t, \",\"))\nlocal u = {1000000, 2000000, 9007199254740993}\nprint(table.concat(u, \",\"))\nlocal w = {[1]=\"one\", [2]=\"two\"}\nprint(table.concat(w, \" \"))\n",
+"expected": "1.0,2.0,3.0\n1000000,2000000,9007199254740993\none two\n"
+},
+{
+"name": "concat-errors",
+"code": "local ok, e = pcall(table.concat, {1, 2, {}, 4})\nprint(ok, type(e))\nlocal ok2, e2 = pcall(table.concat, {1, true, 3})\nprint(ok2, type(e2))\nlocal ok3, e3 = pcall(table.concat, {1, nil, 3}, \",\", 1, 3)\nprint(ok3, type(e3))\nlocal ok4, e4 = pcall(table.concat, {print})\nprint(ok4, type(e4))\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "pack-basic",
+"code": "local p = table.pack(10, 20, 30)\nprint(p.n, p[1], p[2], p[3])\nlocal q = table.pack(1, nil, 3, nil)\nprint(q.n, q[1], q[2], q[3], q[4])\nlocal r = table.pack()\nprint(r.n, next(r) == \"n\")\nlocal s = table.pack(nil, nil)\nprint(s.n)\n",
+"expected": "3\t10\t20\t30\n4\t1\tnil\t3\tnil\n0\ttrue\n2\n"
+},
+{
+"name": "unpack-basic",
+"code": "local t = {100, 200, 300, 400, 500}\nprint(table.unpack(t))\nprint(table.unpack(t, 3))\nprint(table.unpack(t, 2, 4))\nprint(table.unpack(t, 3, 3))\nprint(\"[\", table.unpack(t, 4, 2), \"]\")\nlocal function count(...) return select(\"#\", ...) end\nprint(count(table.unpack(t, 2, 4)))\nprint(count(table.unpack(t, 5, 2)))\n",
+"expected": "100\t200\t300\t400\t500\n300\t400\t500\n200\t300\t400\n300\n[\tnil\t]\n3\n0\n"
+},
+{
+"name": "pack-unpack-roundtrip",
+"code": "local p = table.pack(1, nil, nil, 4)\nlocal function count(...) return select(\"#\", ...) end\nprint(count(table.unpack(p, 1, p.n)))\nprint(table.unpack(p, 1, p.n))\nlocal t = {7, 8, 9}\nprint(table.unpack(t, 1.0, 3.0))\nlocal u = {}; u[-2]=\"a\"; u[-1]=\"b\"; u[0]=\"c\"\nprint(table.unpack(u, -2, 0))\n",
+"expected": "4\n1\tnil\tnil\t4\n7\t8\t9\na\tb\tc\n"
+},
+{
+"name": "unpack-explicit-bounds",
+"code": "local t = {1, 2, 3}\nt[5] = 5\nlocal function count(...) return select(\"#\", ...) end\nprint(table.unpack(t, 1, 3))\nprint(count(table.unpack(t, 1, 5)))\nprint(table.unpack(t, 1, 5))\n",
+"expected": "1\t2\t3\n5\n1\t2\t3\tnil\t5\n"
+},
+{
+"name": "next-basic",
+"code": "local t = {10, 20, 30}\nlocal cnt, sum = 0, 0\nlocal k, v = next(t)\nwhile k ~= nil do\n  cnt = cnt + 1\n  sum = sum + v\n  k, v = next(t, k)\nend\nprint(cnt, sum)\nprint(next({}))\nlocal e = {}\nprint(next(e, nil))\n",
+"expected": "3\t60\nnil\nnil\n"
+},
+{
+"name": "next-iteration",
+"code": "local t = {a=1, b=2, c=3}\nlocal pairs_list = {}\nlocal k, v = next(t)\nwhile k do\n  pairs_list[#pairs_list+1] = k .. \"=\" .. v\n  k, v = next(t, k)\nend\ntable.sort(pairs_list)\nprint(table.concat(pairs_list, \",\"))\nlocal arr = {10, 20, 30}\nlocal arr_list = {}\nfor kk, vv in next, arr do\n  arr_list[#arr_list+1] = kk .. \":\" .. vv\nend\ntable.sort(arr_list)\nprint(table.concat(arr_list, \",\"))\n",
+"expected": "a=1,b=2,c=3\n1:10,2:20,3:30\n"
+},
+{
+"name": "pairs-canonical",
+"code": "local t = {a=1, b=2, c=3, x=10, y=20}\nlocal keys = {}\nfor k in pairs(t) do keys[#keys+1] = k end\ntable.sort(keys)\nfor _, k in ipairs(keys) do print(k, t[k]) end\nlocal sum = 0\nfor _, v in pairs(t) do sum = sum + v end\nprint(\"sum\", sum)\n",
+"expected": "a\t1\nb\t2\nc\t3\nx\t10\ny\t20\nsum\t36\n"
+},
+{
+"name": "pairs-mixed-keys",
+"code": "local t = {[1]=\"a\", [2]=\"b\", x=\"c\", y=\"d\"}\nlocal ikeys, skeys = {}, {}\nfor k in pairs(t) do\n  if type(k) == \"number\" then ikeys[#ikeys+1] = k else skeys[#skeys+1] = k end\nend\ntable.sort(ikeys); table.sort(skeys)\nfor _,k in ipairs(ikeys) do io.write(k, \"=\", t[k], \" \") end\nio.write(\"\\n\")\nfor _,k in ipairs(skeys) do io.write(k, \"=\", t[k], \" \") end\nio.write(\"\\n\")\nlocal n = 0\nfor _ in pairs(t) do n = n + 1 end\nprint(n)\n",
+"expected": "1=a 2=b \nx=c y=d \n4\n"
+},
+{
+"name": "pairs-combined-modify",
+"code": "local t = {10, 20, 30, name=\"x\", value=40}\nlocal total, count = 0, 0\nfor k, v in pairs(t) do\n  count = count + 1\n  if type(v) == \"number\" then total = total + v end\nend\nprint(count, total)\nlocal u = {a=1, b=2, c=3}\nfor k in pairs(u) do u[k] = u[k] * 10 end\nlocal sum = 0\nfor _, v in pairs(u) do sum = sum + v end\nprint(sum)\n",
+"expected": "5\t100\n60\n"
+},
+{
+"name": "pairs-ignores-metatable",
+"code": "local t = setmetatable({x=1}, {__index = function() return 99 end})\nlocal keys = {}\nfor k in pairs(t) do keys[#keys+1] = k end\nprint(#keys, keys[1])\nprint(t.y)\nprint(rawget(t, \"y\"))\n",
+"expected": "1\tx\n99\nnil\n"
+},
+{
+"name": "float-key-normalization",
+"code": "local t = {}\nt[1.0] = \"a\"; t[2] = \"b\"\nprint(t[1], t[2.0])\nlocal types = {}\nfor k in pairs(t) do types[#types+1] = math.type(k) end\ntable.sort(types)\nprint(table.concat(types, \",\"))\nlocal u = {}; u[1.5] = \"half\"\nprint(u[1.5], math.type(next(u)))\n",
+"expected": "a\tb\ninteger,integer\nhalf\tfloat\n"
+},
+{
+"name": "ipairs-holes",
+"code": "local t = {1, 2, 3, nil, 5}\nlocal n, sum = 0, 0\nfor i, v in ipairs(t) do n = n + 1; sum = sum + v end\nprint(n, sum)\nlocal u = {}\nu[2] = \"x\"; u[3] = \"y\"\nlocal cnt = 0\nfor i, v in ipairs(u) do cnt = cnt + 1 end\nprint(cnt)\nlocal c = 0\nfor i, v in ipairs({}) do c = c + 1 end\nprint(c)\n",
+"expected": "3\t6\n0\n0\n"
+},
+{
+"name": "ipairs-value-types",
+"code": "local t = {true, false, \"s\", 0, 0.5}\nlocal out = {}\nfor i, v in ipairs(t) do out[i] = tostring(v) end\nprint(table.concat(out, \",\"))\nprint(#out)\nlocal u = {1, 2, 3}\nlocal sum = 0\nfor i, v in ipairs(u) do sum = sum + i * v end\nprint(sum)\n",
+"expected": "true,false,s,0,0.5\n5\n14\n"
+},
+{
+"name": "insert-remove",
+"code": "local t = {1, 2, 3}\ntable.insert(t, 4)\nprint(table.concat(t, \",\"))\ntable.insert(t, 1, 0)\nprint(table.concat(t, \",\"))\ntable.insert(t, 3, 99)\nprint(table.concat(t, \",\"))\nlocal r = table.remove(t)\nprint(r, table.concat(t, \",\"))\nlocal r2 = table.remove(t, 1)\nprint(r2, table.concat(t, \",\"))\n",
+"expected": "1,2,3,4\n0,1,2,3,4\n0,1,99,2,3,4\n4\t0,1,99,2,3\n0\t1,99,2,3\n"
+},
+{
+"name": "insert-remove-edges",
+"code": "local t = {}\nprint(table.remove(t))\nlocal u = {42}\nprint(table.remove(u, 1), #u)\nlocal v = {1, 2, 3}\nprint(table.remove(v, 3), table.concat(v, \",\"))\nlocal w = {1, 2}\ntable.insert(w, 3, 99)\nprint(table.concat(w, \",\"))\n",
+"expected": "nil\n42\t0\n3\t1,2\n1,2,99\n"
+},
+{
+"name": "insert-errors",
+"code": "local ok1 = pcall(table.insert, {1,2,3}, 5, 99, 1)\nprint(ok1)\nlocal ok2, e2 = pcall(table.insert, {1,2,3}, 10, \"x\")\nprint(ok2, type(e2))\nlocal ok3, e3 = pcall(table.insert, {1,2,3}, 0, \"x\")\nprint(ok3, type(e3))\n",
+"expected": "false\nfalse\tstring\nfalse\tstring\n"
+},
+{
+"name": "move-overlapping",
+"code": "local a = {1, 2, 3, 4, 5}\nlocal b = {}\ntable.move(a, 2, 4, 1, b)\nprint(table.concat(b, \",\"))\nlocal c = {1, 2, 3, 4, 5}\ntable.move(c, 1, 3, 2)\nprint(table.concat(c, \",\"))\nlocal d = {1, 2, 3, 4, 5}\ntable.move(d, 3, 5, 1)\nprint(table.concat(d, \",\"))\nlocal e = table.move({9,8,7}, 1, 3, 1, {})\nprint(table.concat(e, \",\"))\n",
+"expected": "2,3,4\n1,1,2,3,5\n3,4,5,4,5\n9,8,7\n"
+},
+{
+"name": "length-operator",
+"code": "print(#{1,2,3,4,5})\nprint(#{})\nprint(#{\"a\",\"b\",\"c\"})\nlocal t = {1,2,3}\ntable.insert(t, 4)\nprint(#t)\ntable.remove(t)\nprint(#t)\nlocal u = {1,2,3}\nu[3] = nil\nprint(#u)\n",
+"expected": "5\n0\n3\n4\n3\n2\n"
+}
+]
+},
+{
+"topic": "closures",
+"tests": [
+{
+"name": "basic-counter-upvalue",
+"code": "-- basic upvalue capture and mutation\nlocal function makeCounter()\n  local n = 0\n  return function()\n    n = n + 1\n    return n\n  end\nend\nlocal c = makeCounter()\nprint(c(), c(), c())\nlocal d = makeCounter()\nprint(d(), c(), d())\n",
+"expected": "1\t2\t3\n1\t4\t2\n"
+},
+{
+"name": "shared-upvalue-get-set",
+"code": "-- shared upvalue between two closures\nlocal function make()\n  local x = 10\n  local get = function() return x end\n  local set = function(v) x = v end\n  return get, set\nend\nlocal g, s = make()\nprint(g())\ns(42)\nprint(g())\ns(g() + 1)\nprint(g())\n",
+"expected": "10\n42\n43\n"
+},
+{
+"name": "per-iteration-numeric-for",
+"code": "-- per-iteration capture in numeric for: each closure captures its own i\nlocal fns = {}\nfor i = 1, 3 do\n  fns[i] = function() return i end\nend\nprint(fns[1](), fns[2](), fns[3]())\n",
+"expected": "1\t2\t3\n"
+},
+{
+"name": "per-iteration-generic-for",
+"code": "-- per-iteration capture in generic for (ipairs)\nlocal t = {\"a\", \"b\", \"c\"}\nlocal fns = {}\nfor idx, v in ipairs(t) do\n  fns[idx] = function() return idx, v end\nend\nprint(fns[1]())\nprint(fns[2]())\nprint(fns[3]())\n",
+"expected": "1\ta\n2\tb\n3\tc\n"
+},
+{
+"name": "while-body-local-fresh",
+"code": "-- while loop: local declared INSIDE loop body is fresh each iteration\nlocal fns = {}\nlocal i = 1\nwhile i <= 3 do\n  local k = i * 10\n  fns[i] = function() return k end\n  i = i + 1\nend\nprint(fns[1](), fns[2](), fns[3]())\n",
+"expected": "10\t20\t30\n"
+},
+{
+"name": "shared-outer-loop-var",
+"code": "-- shared upvalue declared OUTSIDE loop: all closures see same variable\nlocal fns = {}\nlocal k = 0\nfor i = 1, 3 do\n  k = i\n  fns[i] = function() return k end\nend\nprint(fns[1](), fns[2](), fns[3]())\nk = 99\nprint(fns[1](), fns[2](), fns[3]())\n",
+"expected": "3\t3\t3\n99\t99\t99\n"
+},
+{
+"name": "local-function-recursion",
+"code": "-- recursion via local function: self-reference works\nlocal function fact(n)\n  if n <= 1 then return 1 end\n  return n * fact(n - 1)\nend\nprint(fact(0), fact(1), fact(5), fact(10))\n",
+"expected": "1\t1\t120\t3628800\n"
+},
+{
+"name": "local-function-vs-local-assign",
+"code": "-- 'local function f' vs 'local f = function': self-reference difference\n-- local function: name is in scope inside body\nlocal function f(n) if n == 0 then return 0 end return f(n-1) + 1 end\nprint(f(5))\n-- local x = function: name NOT in scope of its own body; refers to outer/global\nlocal g = nil\ng = function(n) if n == 0 then return 0 end return g(n-1) + 1 end\nprint(g(5))\n",
+"expected": "5\n5\n"
+},
+{
+"name": "redeclared-local-captures-prev",
+"code": "-- 'local x = function() ... x ... end' captures the PREVIOUS x (nil here)\nlocal x = 5\nlocal x = function() return x end  -- inner x refers to outer x (=5)\nprint(x())\n",
+"expected": "5\n"
+},
+{
+"name": "mutual-recursion",
+"code": "-- mutual recursion: forward-declare with local, then assign\nlocal isEven, isOdd\nisEven = function(n) if n == 0 then return true end return isOdd(n - 1) end\nisOdd  = function(n) if n == 0 then return false end return isEven(n - 1) end\nprint(isEven(0), isEven(1), isEven(10), isEven(7))\nprint(isOdd(0), isOdd(1), isOdd(10), isOdd(7))\n",
+"expected": "true\tfalse\ttrue\tfalse\nfalse\ttrue\tfalse\ttrue\n"
+},
+{
+"name": "independent-counters",
+"code": "-- multiple counters from same factory are independent\nlocal function gen()\n  local n = 0\n  return function() n = n + 1; return n end\nend\nlocal a, b = gen(), gen()\nprint(a(), a(), b(), a(), b())\n",
+"expected": "1\t2\t1\t3\t2\n"
+},
+{
+"name": "three-level-nested",
+"code": "-- nested closures: three levels deep sharing an upvalue\nlocal function outer()\n  local total = 0\n  local function mid(x)\n    local function inner(y)\n      total = total + x + y\n      return total\n    end\n    return inner\n  end\n  return mid, function() return total end\nend\nlocal mid, getTotal = outer()\nlocal add1 = mid(1)\nlocal add10 = mid(10)\nprint(add1(100))\nprint(add10(1000))\nprint(getTotal())\n",
+"expected": "101\n1111\n1111\n"
+},
+{
+"name": "numeric-for-step-closed-after",
+"code": "-- closure capturing loop var in numeric for with step; closed AFTER loop\nlocal fns = {}\nfor i = 10, 0, -3 do\n  fns[#fns + 1] = function() return i end\nend\nlocal out = {}\nfor _, f in ipairs(fns) do out[#out + 1] = f() end\nprint(table.concat(out, \",\"))\n",
+"expected": "10,7,4,1\n"
+},
+{
+"name": "account-object-upvalue",
+"code": "-- upvalue shared across closures stored in a table (object-like)\nlocal function newAccount(balance)\n  local self = {}\n  function self.deposit(v) balance = balance + v end\n  function self.withdraw(v) balance = balance - v end\n  function self.get() return balance end\n  return self\nend\nlocal acc = newAccount(100)\nacc.deposit(50)\nacc.withdraw(30)\nprint(acc.get())\nacc.deposit(acc.get())\nprint(acc.get())\n",
+"expected": "120\n240\n"
+},
+{
+"name": "captures-variable-not-value",
+"code": "-- closure over a variable mutated after closure creation but before call\nlocal x = 1\nlocal f = function() return x end\nprint(f())   -- 1\nx = 2\nprint(f())   -- 2 (captures variable, not value)\nlocal function g() x = x * 10 end\ng()\nprint(f())   -- 20\n",
+"expected": "1\n2\n20\n"
+},
+{
+"name": "recursion-accumulator-integer",
+"code": "-- recursion with accumulator + deep-ish recursion; integer result\nlocal function sum(n, acc)\n  acc = acc or 0\n  if n == 0 then return acc end\n  return sum(n - 1, acc + n)\nend\nprint(sum(100))\nprint(sum(1000))\nprint(math.type(sum(10)))\n",
+"expected": "5050\n500500\ninteger\n"
+},
+{
+"name": "tail-call-no-overflow",
+"code": "-- tail-call recursion that would overflow without TCO (Lua guarantees TCO)\nlocal function loop(n)\n  if n == 0 then return \"done\" end\n  return loop(n - 1)\nend\nprint(loop(1000000))\n",
+"expected": "done\n"
+},
+{
+"name": "classic-square-closures",
+"code": "-- the classic per-iteration closure list and call them in order\nlocal t = {}\nfor i = 1, 5 do\n  t[i] = function() return i * i end\nend\nlocal s = \"\"\nfor i = 1, 5 do s = s .. t[i]() .. \" \" end\nprint(s)\n",
+"expected": "1 4 9 16 25 \n"
+},
+{
+"name": "anonymous-recursion-fib",
+"code": "-- Y-combinator-style recursion without named function (anonymous recursion)\nlocal fib = (function()\n  local f\n  f = function(n)\n    if n < 2 then return n end\n    return f(n - 1) + f(n - 2)\n  end\n  return f\nend)()\nprint(fib(0), fib(1), fib(10), fib(20))\n",
+"expected": "0\t1\t55\t6765\n"
+},
+{
+"name": "nested-loop-body-local",
+"code": "-- closures capturing the SAME loop-body local across nested loops\nlocal cells = {}\nfor i = 1, 2 do\n  for j = 1, 2 do\n    local key = i * 10 + j\n    cells[#cells + 1] = function() return key end\n  end\nend\nlocal out = {}\nfor _, f in ipairs(cells) do out[#out + 1] = f() end\nprint(table.concat(out, \",\"))\n",
+"expected": "11,12,21,22\n"
+},
+{
+"name": "higher-order-compose",
+"code": "-- closure captures upvalue that is itself a closure (higher-order)\nlocal function adder(n) return function(x) return x + n end end\nlocal function compose(f, g) return function(x) return f(g(x)) end end\nlocal add2 = adder(2)\nlocal add3 = adder(3)\nlocal add5 = compose(add2, add3)\nprint(add2(10), add3(10), add5(10))\nlocal add10 = compose(add5, add5)\nprint(add10(0))\n",
+"expected": "12\t13\t15\n10\n"
+},
+{
+"name": "repeat-until-body-capture",
+"code": "-- repeat-until: the body local is visible in the until condition,\n-- and a closure created in the body captures that iteration's local\nlocal fns = {}\nlocal i = 0\nrepeat\n  i = i + 1\n  local snapshot = i\n  fns[i] = function() return snapshot end\nuntil i >= 3\nprint(fns[1](), fns[2](), fns[3]())\n",
+"expected": "1\t2\t3\n"
+},
+{
+"name": "shared-counter-table-methods",
+"code": "-- closures sharing a counter through a table of getters/setters; ordering\nlocal function make()\n  local v = 0\n  return {\n    inc = function() v = v + 1 end,\n    dec = function() v = v - 1 end,\n    val = function() return v end,\n  }\nend\nlocal m = make()\nm.inc(); m.inc(); m.inc(); m.dec()\nprint(m.val())\nlocal m2 = make()\nm2.dec()\nprint(m2.val(), m.val())\n",
+"expected": "2\n-1\t2\n"
+},
+{
+"name": "bump-reset-shared",
+"code": "-- closure inside a closure both capturing the SAME outer var (shared)\nlocal function make()\n  local count = 0\n  local function bump() count = count + 1; return count end\n  local function reset() count = 0 end\n  return bump, reset\nend\nlocal bump, reset = make()\nprint(bump(), bump(), bump())\nreset()\nprint(bump(), bump())\n",
+"expected": "1\t2\t3\n1\t2\n"
+},
+{
+"name": "recursive-with-call-counter",
+"code": "-- recursive local function referencing itself AND an upvalue counter\nlocal function build()\n  local calls = 0\n  local function rec(n)\n    calls = calls + 1\n    if n <= 0 then return 0 end\n    return n + rec(n - 1)\n  end\n  return rec, function() return calls end\nend\nlocal rec, getCalls = build()\nprint(rec(5))\nprint(getCalls())\nprint(rec(3))\nprint(getCalls())\n",
+"expected": "15\n6\n6\n10\n"
+},
+{
+"name": "upvalue-integer-float-identity",
+"code": "-- upvalue captured by value-copy semantics check: integer vs float identity\nlocal function make(start)\n  return function(d) start = start + d; return start end\nend\nlocal f = make(0)\nprint(f(1), math.type(f(0)))       -- integer arithmetic stays integer\nlocal g = make(0.0)\nprint(g(1), math.type(g(0)))       -- float upvalue stays float\nlocal h = make(0)\nprint(h(0.5), math.type(h(0)))     -- becomes float after float add\n",
+"expected": "1\tinteger\n1.0\tfloat\n0.5\tfloat\n"
+},
+{
+"name": "goto-loop-fresh-local",
+"code": "-- goto-driven loop with a fresh local each pass captured by a closure\nlocal fns = {}\nlocal i = 0\n::top::\ni = i + 1\ndo\n  local v = i * 2\n  fns[i] = function() return v end\nend\nif i < 3 then goto top end\nprint(fns[1](), fns[2](), fns[3]())\n",
+"expected": "2\t4\t6\n"
+},
+{
+"name": "loop-var-vs-copy",
+"code": "-- closure created in numeric for, loop variable is read-only conceptually;\n-- modifying a COPY local does not affect the loop control\nlocal fns = {}\nfor i = 1, 3 do\n  local j = i\n  j = j + 100      -- only changes local copy\n  fns[i] = function() return i, j end\nend\nprint(fns[1]())\nprint(fns[2]())\nprint(fns[3]())\n",
+"expected": "1\t101\n2\t102\n3\t103\n"
+},
+{
+"name": "many-upvalues-one-closure",
+"code": "-- many upvalues in one closure (capture several distinct locals)\nlocal function make()\n  local a, b, c, d = 1, 2, 3, 4\n  return function()\n    a, b, c, d = a + 1, b + 2, c + 3, d + 4\n    return a + b + c + d\n  end\nend\nlocal f = make()\nprint(f())\nprint(f())\nprint(f())\n",
+"expected": "20\n30\n40\n"
+},
+{
+"name": "factory-of-factories",
+"code": "-- closure that captures an upvalue from an enclosing closure across calls,\n-- where the enclosing function is re-entered (each entry = fresh upvalue)\nlocal function counterFactory(step)\n  local n = 0\n  return function()\n    n = n + step\n    return n\n  end\nend\nlocal up = counterFactory(2)\nlocal down = counterFactory(-1)\nprint(up(), down(), up(), down(), up())\n-- nested re-entry: factory of factories\nlocal function multi(base)\n  return function(step)\n    local n = base\n    return function() n = n + step; return n end\n  end\nend\nlocal from100 = multi(100)\nlocal s5 = from100(5)\nlocal s7 = from100(7)\nprint(s5(), s7(), s5(), s7())\n",
+"expected": "2\t-1\t4\t-2\t6\n105\t107\t110\t114\n"
+},
+{
+"name": "closure-survives-pcall-error",
+"code": "-- pcall around a recursive closure that errors; verify ok + error type\nlocal function deep(n)\n  if n == 0 then error(\"bottom\") end\n  return deep(n - 1)\nend\nlocal ok, e = pcall(deep, 5)\nprint(ok, type(e))\n-- closure capturing upvalue still usable after a caught error\nlocal count = 0\nlocal function f() count = count + 1; if count == 2 then error(\"x\") end return count end\nprint(f())\nlocal ok2 = pcall(f)\nprint(ok2, count)\nprint(f())\n",
+"expected": "false\tstring\n1\nfalse\t2\n3\n"
+}
+]
+},
+{
+"topic": "multi",
+"tests": [
+{
+"name": "select-count-basic",
+"code": "local function n(...) return select(\"#\", ...) end\nprint(n())\nprint(n(1))\nprint(n(1,2,3))\nprint(n(nil))\nprint(n(nil,nil))\nprint(n(1,nil,3))\nprint(n(nil,nil,nil,nil))\n",
+"expected": "0\n1\n3\n1\n2\n3\n4\n"
+},
+{
+"name": "select-positive-index",
+"code": "local function f(...) return select(2, ...) end\nprint(f(\"a\",\"b\",\"c\",\"d\"))\nprint(select(1, 10, 20, 30))\nprint(select(3, 10, 20, 30))\nprint(select(4, 10, 20, 30))\n",
+"expected": "b\tc\td\n10\t20\t30\n30\n\n"
+},
+{
+"name": "select-negative-index",
+"code": "print(select(-1, 10, 20, 30))\nprint(select(-2, 10, 20, 30))\nprint(select(-3, 10, 20, 30))\n",
+"expected": "30\n20\t30\n10\t20\t30\n"
+},
+{
+"name": "select-error-cases",
+"code": "local ok1, e1 = pcall(select, 0, 1, 2, 3)\nprint(ok1, type(e1))\nlocal ok2, e2 = pcall(select, -4, 1, 2, 3)\nprint(ok2, type(e2))\nlocal ok3 = pcall(select, \"x\", 1, 2, 3)\nprint(ok3)\n",
+"expected": "false\tstring\nfalse\tstring\nfalse\n"
+},
+{
+"name": "multiple-return-adjust",
+"code": "local function mr() return 1, 2, 3 end\nlocal a, b, c = mr()\nprint(a, b, c)\nlocal x, y = mr()\nprint(x, y)\nlocal p, q, r, s = mr()\nprint(p, q, r, s)\n",
+"expected": "1\t2\t3\n1\t2\n1\t2\t3\tnil\n"
+},
+{
+"name": "parens-truncate",
+"code": "local function mr() return 1, 2, 3 end\nprint((mr()))\nlocal a, b, c = (mr())\nprint(a, b, c)\nprint(mr(), (mr()))\nprint((mr()), mr())\n",
+"expected": "1\n1\tnil\tnil\n1\t1\n1\t1\t2\t3\n"
+},
+{
+"name": "spread-arg-last-position",
+"code": "local function mr() return 1, 2, 3 end\nlocal function count(...) return select(\"#\", ...) end\nprint(count(mr()))\nprint(count(mr(), mr()))\nprint(count(0, mr()))\nprint(count((mr())))\nprint(count(0, (mr())))\n",
+"expected": "3\n4\n4\n1\n2\n"
+},
+{
+"name": "spread-table-constructor",
+"code": "local function mr() return 1, 2, 3 end\nlocal t1 = {mr()}\nprint(#t1, t1[1], t1[2], t1[3])\nlocal t2 = {mr(), mr()}\nprint(#t2, t2[1], t2[2], t2[3], t2[4])\nlocal t3 = {0, mr()}\nprint(#t3, t3[1], t3[2], t3[3], t3[4])\nlocal t4 = {(mr())}\nprint(#t4, t4[1])\n",
+"expected": "3\t1\t2\t3\n4\t1\t1\t2\t3\n4\t0\t1\t2\t3\n1\t1\n"
+},
+{
+"name": "vararg-pack-vs-count",
+"code": "local function pack(...)\n  local t = {...}\n  return #t, select(\"#\", ...)\nend\nprint(pack(1,2,3))\nprint(pack(1,nil,3))\nprint(pack())\nprint(pack(nil))\n",
+"expected": "3\t3\n1\t3\n0\t0\n0\t1\n"
+},
+{
+"name": "multi-assign-adjust",
+"code": "local a, b, c = 1, 2\nprint(a, b, c)\nlocal x, y = 1, 2, 3\nprint(x, y)\nlocal p, q, r = \"only\"\nprint(p, q, r)\n",
+"expected": "1\t2\tnil\n1\t2\nonly\tnil\tnil\n"
+},
+{
+"name": "multi-assign-swap-order",
+"code": "local a, b = 1, 2\na, b = b, a\nprint(a, b)\nlocal i = 1\nlocal t = {}\ni, t[i] = 2, 10\nprint(i, t[1], t[2])\n",
+"expected": "2\t1\n2\t10\tnil\n"
+},
+{
+"name": "table-pack-unpack",
+"code": "local t = table.pack(1, nil, 3)\nprint(t.n, t[1], t[2], t[3])\nprint(table.unpack(t))\nprint(table.unpack(t, 1, t.n))\nprint(table.unpack({10,20,30}, 2))\nprint(table.unpack({10,20,30}, 2, 3))\n",
+"expected": "3\t1\tnil\t3\n1\n1\tnil\t3\n20\t30\n20\t30\n"
+},
+{
+"name": "vararg-forward-preserves",
+"code": "local function fwd(...) return ... end\nprint(fwd(1,2,3))\nprint(select(\"#\", fwd(1,nil,3)))\nprint(select(\"#\", fwd()))\nprint(select(\"#\", fwd(nil,nil)))\n",
+"expected": "1\t2\t3\n3\n0\n2\n"
+},
+{
+"name": "vararg-middle-vs-last",
+"code": "local function f(...)\n  local a, b = ...\n  print(a, b)\n  print(..., 99)\n  print(99, ...)\nend\nf(1, 2, 3)\n",
+"expected": "1\t2\n1\t99\n99\t1\t2\t3\n"
+},
+{
+"name": "return-spread-vs-truncate",
+"code": "local function mr() return 10, 20, 30 end\nlocal function g() return mr() end\nlocal function h() return (mr()) end\nlocal function k() return mr(), 0 end\nprint(select(\"#\", g()))\nprint(select(\"#\", h()))\nprint(select(\"#\", k()))\nprint(k())\n",
+"expected": "3\n1\n2\n10\t0\n"
+},
+{
+"name": "nested-call-spread",
+"code": "local function two() return 1, 2 end\nlocal function add(a, b, c) return (a or 0) + (b or 0) + (c or 0) end\nprint(add(two()))\nprint(add(two(), 10))\nprint(add(10, two()))\nprint(math.max(two(), 5))\n",
+"expected": "3\n11\n13\n5\n"
+},
+{
+"name": "int-float-through-varargs",
+"code": "local function f(...) return ... end\nprint(math.type((f(1))))\nprint(math.type((f(1.0))))\nlocal a, b = f(3, 3.0)\nprint(math.type(a), math.type(b))\nprint(f(1, 1.0, 2))\n",
+"expected": "integer\nfloat\ninteger\tfloat\n1\t1.0\t2\n"
+},
+{
+"name": "format-find-spread",
+"code": "local function pair() return \"x\", \"y\" end\nprint(string.format(\"%s-%s\", pair()))\nlocal t = {pair()}\nprint(#t)\nprint((\"a,b,c\"):find(\",\"))\n",
+"expected": "x-y\n2\n2\t2\n"
+},
+{
+"name": "table-keyed-spread-truncate",
+"code": "local function mr() return 1, 2, 3 end\nlocal t = {mr(), x = mr(), mr()}\nprint(t[1], t[2], t[3], t[4], t.x)\nprint(#t)\nlocal u = {[1] = \"a\", mr()}\nprint(u[1], u[2], u[3])\n",
+"expected": "1\t1\t2\t3\t1\n4\n1\t2\t3\n"
+},
+{
+"name": "empty-return-handling",
+"code": "local function nada() end\nprint(nada())\nprint(select(\"#\", nada()))\nlocal a, b = nada()\nprint(a, b)\nprint(nada(), 1)\nprint(1, nada())\n",
+"expected": "\n0\nnil\tnil\nnil\t1\n1\n"
+},
+{
+"name": "select-count-trailing-call",
+"code": "local function mr() return 1, 2, 3 end\nprint(select(\"#\", 0, mr(), 0))\nprint(select(\"#\", mr(), mr(), mr()))\nprint(select(\"#\"))\n",
+"expected": "3\n5\n0\n"
+},
+{
+"name": "method-colon-spread",
+"code": "local obj = {}\nfunction obj:multi() return self, 1, 2 end\nlocal function count(...) return select(\"#\", ...) end\nprint(count(obj:multi()))\nlocal _, a, b = obj:multi()\nprint(a, b)\n",
+"expected": "3\n1\t2\n"
+},
+{
+"name": "rhs-multi-adjust",
+"code": "local function mr() return 1, 2, 3 end\nlocal a, b, c, d = mr(), mr()\nprint(a, b, c, d)\nlocal x, y, z = 9, mr()\nprint(x, y, z)\nlocal p, q = mr(), 0\nprint(p, q)\n",
+"expected": "1\t1\t2\t3\n9\t1\t2\n1\t0\n"
+},
+{
+"name": "nested-id-spread",
+"code": "local function mr() return 1, 2, 3 end\nlocal function id(...) return ... end\nprint(select(\"#\", id(id(mr()))))\nprint(select(\"#\", id((mr()))))\nprint(select(\"#\", id(mr(), mr())))\n",
+"expected": "3\n1\n4\n"
+},
+{
+"name": "select-float-index",
+"code": "print(select(2.0, 10, 20, 30))\nlocal ok = pcall(select, 1.5, 10, 20, 30)\nprint(ok)\nprint(select(-1.0, 10, 20, 30))\n",
+"expected": "20\t30\nfalse\n30\n"
+},
+{
+"name": "vararg-tail-prepend",
+"code": "local function tail(...) return ... end\nlocal function f(...)\n  return tail(0, ...)\nend\nprint(f(1, 2, 3))\nprint(select(\"#\", f()))\nprint(select(\"#\", f(nil, nil)))\n",
+"expected": "0\t1\t2\t3\n1\n3\n"
+},
+{
+"name": "loop-over-spread-table",
+"code": "local function mr() return 1, 2, 3 end\nlocal sum = 0\nfor _, v in ipairs({mr()}) do sum = sum + v end\nprint(sum)\nlocal t = {n = select(\"#\", mr())}\nprint(t.n)\n",
+"expected": "6\n3\n"
+},
+{
+"name": "concat-truncates-multi",
+"code": "local function mr() return \"a\", \"b\", \"c\" end\nprint(\"X\" .. mr())\nprint(mr() .. \"Y\")\n",
+"expected": "Xa\naY\n"
+},
+{
+"name": "table-field-multi-assign",
+"code": "local function mr() return 1, 2, 3 end\nlocal t = {}\nt.a, t.b, t.c = mr()\nprint(t.a, t.b, t.c)\nt.x, t.y = 0, mr()\nprint(t.x, t.y)\n",
+"expected": "1\t2\t3\n0\t1\n"
+},
+{
+"name": "string-byte-spread",
+"code": "print(string.byte(\"ABC\", 1, 3))\nprint(string.byte(\"ABC\", 1, -1))\nprint(select(\"#\", string.byte(\"\", 1, -1)))\nprint(string.char(72, 105))\n",
+"expected": "65\t66\t67\n65\t66\t67\n0\nHi\n"
+}
+]
+}
+]
+}
